@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محاكاة المستوى المائل - تحليل القوى</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .math-font {
+      font-family: 'Amiri', 'Times New Roman', Georgia, serif;
+    }
+    /* إطار الصورة الأصلي المميز بلون التيل/الرمادي المزرق */
+    .figure-frame {
+      border: 8px solid #477c85;
+      box-shadow: 0 10px 25px -5px rgba(71, 124, 133, 0.25);
+    }
+    input[type=range] {
+      accent-color: #477c85;
+    }
+    .vector-arrow {
+      transition: stroke-dashoffset 0.2s ease;
+    }
+    /* تظليل الزاويتين المتطابقتين بنفس اللون للتعبير عن التساوي */
+    .equal-angle-sector {
+      fill: rgba(16, 185, 129, 0.28);
+      stroke: #059669;
+      stroke-width: 2;
+    }
+    /* نمط الصندوق القابل للسحب بالماوس أو اللمس */
+    #blockContainer {
+      cursor: grab;
+      touch-action: none;
+    }
+    #blockContainer:active, #blockContainer.is-dragging {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 p-3 sm:p-6 lg:p-8 select-none">
+
+  <div class="max-w-5xl mx-auto space-y-5">
+    
+    <!-- شريط العنوان والتحكم العام -->
+    <header class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 flex items-center gap-2">
+          <span class="w-3 h-8 bg-[#477c85] rounded-full inline-block"></span>
+          تحليل القوى على مستوى مائل
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          💡 <strong>طريقة التفاعل:</strong> اسحب الصندوق بيدك أو الفأرة لأي مكان على المنحدر ثم أفلته لينزلق حراً!
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- شارة التعبير عن تساوي الزوايا المظللة -->
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold shadow-sm">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shadow-sm"></span>
+          <span>الزاويتان المظللتان متساويتان (α = 30°)</span>
+        </div>
+
+        <button id="btnResetBlock" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          إعادة الصندوق للأعلى
+        </button>
+      </div>
+    </header>
+
+    <!-- بطاقة الرسم الأساسية مطابقة لإطار الصورة -->
+    <main class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200">
+      
+      <div class="figure-frame bg-white rounded-lg p-2 sm:p-4 overflow-hidden relative">
+        <!-- تلميح سحب عائم فوق الرسم -->
+        <div id="dragHintBadge" class="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow pointer-events-none transition-opacity duration-300">
+          <span>🖐️ اسحب الصندوق على السطح المائل</span>
+        </div>
+
+        <!-- SVG الرسم التخطيطي -->
+        <svg id="diagramSvg" viewBox="0 0 920 600" class="w-full h-auto select-none overflow-visible">
+          <defs>
+            <!-- رؤوس الأسهم ملونة حسب كل مركبة -->
+            <marker id="arrow-black" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1e293b"/>
+            </marker>
+            <!-- رأس سهم المركبة الرأسية العمودية (أزرق) -->
+            <marker id="arrow-vertical" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/>
+            </marker>
+            <!-- رأس سهم المركبة الأفقية الموازية (برتقالي / عنبري) -->
+            <marker id="arrow-horizontal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706"/>
+            </marker>
+            <marker id="arrow-normal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7"/>
+            </marker>
+            <marker id="arrow-friction" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+            </marker>
+
+            <!-- تدرج لون الصندوق الخشبي المطابق للصورة -->
+            <linearGradient id="boxGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dfad68" />
+              <stop offset="100%" stop-color="#c99147" />
+            </linearGradient>
+          </defs>
+
+          <!-- خط الأرضية الأفقي -->
+          <line id="groundLine" x1="40" y1="450" x2="880" y2="450" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- سطح المستوى المائل A -> B -->
+          <line id="inclineLine" x1="120" y1="120" x2="780" y2="450" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- نقطة A -->
+          <circle id="pointA_dot" cx="120" cy="120" r="4.5" fill="#1e293b"/>
+          <text id="pointA_label" x="85" y="130" class="math-font text-3xl font-bold fill-slate-900" style="font-style: italic;">A</text>
+
+          <!-- نقطة B -->
+          <circle id="pointB_dot" cx="780" cy="450" r="3.5" fill="#1e293b"/>
+          <text id="pointB_label" x="782" y="435" class="math-font text-3xl font-bold fill-slate-900" style="font-style: italic;">B</text>
+
+          <!-- سهم الارتفاع h العمودي مع رأسين وسهم مزدوج -->
+          <g id="heightGroup">
+            <line id="heightLine" x1="120" y1="130" x2="120" y2="442" stroke="#1e293b" stroke-width="2.4" marker-start="url(#arrow-black)" marker-end="url(#arrow-black)"/>
+            <text id="heightLabel" x="145" y="300" class="math-font text-3xl font-bold fill-slate-900" style="font-style: italic;">h</text>
+          </g>
+
+          <!-- قطاع الزاوية α المظلل عند القاعدة B وتسميتها داخل الزاوية مباشرة -->
+          <g id="alphaGroup">
+            <path id="alphaArc" d="" class="equal-angle-sector" />
+            <text id="alphaLabel" x="720" y="435" text-anchor="middle" dominant-baseline="central" class="math-font text-lg sm:text-xl font-bold fill-slate-900">30°</text>
+          </g>
+
+          <!-- الصندوق المتحرك والقوى المؤثرة عليه (قابل للسحب والإفلات) -->
+          <g id="blockContainer" class="cursor-grab">
+            <!-- شكل الصندوق المربع -->
+            <polygon id="boxPolygon" points="" fill="url(#boxGradient)" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round" />
+            
+            <!-- النقطة السوداء في منتصف قاعدة الصندوق كما في الصورة -->
+            <circle id="contactPointDot" cx="0" cy="0" r="4" fill="#1e293b" />
+
+            <!-- خطوط الإسقاط المتقطعة لإكمال المستطيل -->
+            <path id="projectionLines" d="" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4" />
+
+            <!-- متجهات القوى المنطلقة من مركز الكتلة -->
+            <!-- 1. الوزن mg إلى الأسفل شاقولياً -->
+            <line id="vec_mg" x1="0" y1="0" x2="0" y2="0" stroke="#1e293b" stroke-width="2.6" marker-end="url(#arrow-black)"/>
+            <text id="label_mg" x="0" y="0" class="math-font text-2xl font-bold fill-slate-900">mg</text>
+
+            <!-- 2. المركبة الرأسية (العمودية على السطح) - باللون الأزرق -->
+            <line id="vec_mg_cos" x1="0" y1="0" x2="0" y2="0" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-vertical)"/>
+            <text id="label_mg_cos" x="0" y="0" class="fill-blue-700 text-center select-none">
+              <tspan id="tspan_mg_cos_math" class="math-font text-2xl font-bold block">mg cos α</tspan>
+              <tspan id="tspan_mg_cos_ar" class="text-xs font-bold fill-blue-600 block" font-family="'Tajawal', sans-serif"> (مركبة رأسية)</tspan>
+            </text>
+
+            <!-- 3. المركبة الأفقية (الموازية للسطح) - باللون البرتقالي -->
+            <line id="vec_mg_sin" x1="0" y1="0" x2="0" y2="0" stroke="#d97706" stroke-width="3" marker-end="url(#arrow-horizontal)"/>
+            <text id="label_mg_sin" x="0" y="0" class="fill-amber-700 select-none">
+              <tspan id="tspan_mg_sin_math" class="math-font text-2xl font-bold">mg sin α</tspan>
+              <tspan id="tspan_mg_sin_ar" class="text-xs font-bold fill-amber-600" font-family="'Tajawal', sans-serif"> (مركبة أفقية)</tspan>
+            </text>
+
+            <!-- قطاع الزاوية المظلل وقيمتها داخل الزاوية مباشرة بين mg و mg cos α متطابق مع زاوية القاعدة -->
+            <path id="angleBetweenVecArc" d="" class="equal-angle-sector"/>
+            <text id="label_30_deg" x="0" y="0" text-anchor="middle" dominant-baseline="central" class="math-font text-lg font-bold fill-slate-900">30°</text>
+
+            <!-- قوى إضافية اختيارية (رد الفعل والاحتكاك) -->
+            <line id="vec_normal" x1="0" y1="0" x2="0" y2="0" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-normal)" style="display: none;"/>
+            <text id="label_normal" x="0" y="0" class="math-font text-xl font-bold fill-blue-600" style="display: none;">N</text>
+
+            <line id="vec_friction" x1="0" y1="0" x2="0" y2="0" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arrow-friction)" style="display: none;"/>
+            <text id="label_friction" x="0" y="0" class="math-font text-xl font-bold fill-red-600" style="display: none;">fₖ</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- أزرار التحكم بالمحاكاة الحركية -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="flex items-center gap-2">
+          <button id="btnPlay" class="px-5 py-2.5 bg-[#477c85] hover:bg-[#39656d] text-white font-bold rounded-xl shadow transition flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4l12 6-12 6V4z"></path></svg>
+            <span id="playText">إفلات وانزلاق</span>
+          </button>
+          <button id="btnPause" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition flex items-center gap-1">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span>تثبيت مكانه</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-medium text-slate-600">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="chkShowComponents" checked class="rounded text-[#477c85]">
+            <span>إظهار المركبات (الأفقية والرأسية)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="chkShowProjection" checked class="rounded text-[#477c85]">
+            <span>خطوط الإسقاط</span>
+          </label>
+        </div>
+      </div>
+    </main>
+
+    <!-- لوحة الحسابات اللحظية الفيزيائية -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#477c85]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          القيم الفيزيائية اللحظية أثناء الحركة
+        </h2>
+        <div class="text-xs text-slate-500 font-medium">
+          زاوية الميل ثابتة: <strong class="text-emerald-700 font-bold">α = 30°</strong> | الكتلة: <strong class="text-slate-800">m = 5 kg</strong>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <!-- قوة الثقل mg -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <span class="text-xs text-slate-500 block font-semibold">قوة الثقل (W = mg)</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="calcMg" class="text-2xl font-extrabold text-slate-800">49.0</span>
+            <span class="text-xs font-semibold text-slate-500">N</span>
+          </div>
+        </div>
+
+        <!-- المركبة الأفقية المحركة mg sin α -->
+        <div class="bg-amber-50/80 p-3 rounded-xl border-2 border-amber-300 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-amber-900 font-bold">المركبة الأفقية (المحركة)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+          </div>
+          <span class="text-[11px] text-amber-700 block font-mono font-bold">mg · sin(30°)</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="calcMgSin" class="text-2xl font-extrabold text-amber-900">24.5</span>
+            <span class="text-xs font-semibold text-amber-700">N</span>
+          </div>
+        </div>
+
+        <!-- المركبة الرأسية الضاغطة mg cos α -->
+        <div class="bg-blue-50/80 p-3 rounded-xl border-2 border-blue-300 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-blue-900 font-bold">المركبة الرأسية (الضاغطة)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+          </div>
+          <span class="text-[11px] text-blue-700 block font-mono font-bold">mg · cos(30°)</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="calcMgCos" class="text-2xl font-extrabold text-blue-900">42.4</span>
+            <span class="text-xs font-semibold text-blue-700">N</span>
+          </div>
+        </div>
+
+        <!-- تسارع الصندوق a -->
+        <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+          <span class="text-xs text-emerald-800 block font-bold">تسارع الانزلاق (a)</span>
+          <span class="text-[11px] text-emerald-600 block font-mono">g · sin(30°)</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="calcAcc" class="text-2xl font-extrabold text-emerald-900">4.90</span>
+            <span class="text-xs font-semibold text-emerald-700">m/s²</span>
+          </div>
+        </div>
+
+        <!-- السرعة اللحظية v -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 col-span-2 sm:col-span-1">
+          <span class="text-xs text-slate-500 block font-semibold">السرعة اللحظية (v)</span>
+          <span class="text-[11px] text-slate-400 block font-mono">v = a · t</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="calcSpeed" class="text-2xl font-extrabold text-slate-800">0.00</span>
+            <span class="text-xs font-semibold text-slate-500">m/s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ملخص فيزيائي إرشادي -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono gap-2">
+        <span>• التسارع: a = 9.8 × sin(30°) = 4.9 m/s²</span>
+        <span>• قوة رد الفعل: N = mg · cos(30°) = 42.4 N</span>
+        <span>• السطح أملس بدون احتكاك</span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // الثوابت الفيزيائية وهندسة المشهد
+    const g = 9.8;
+    const groundY = 450;
+    const ptB = { x: 780, y: 450 };
+    const runX = 660;
+
+    // أبعاد الشكل المنزلق المربع
+    const boxSize = 85;
+    const boxWidth = boxSize;
+    const boxHeight = boxSize;
+
+    // حالة التطبيق
+    let state = {
+      angleDeg: 30,
+      mass: 5.0,
+      frictionMu: 0.0,
+      progress: 0.28, // موقع الصندوق النسبي على السطح
+      velocity: 0,
+      isPlaying: false,
+      isDragging: false,
+      showComponents: true,
+      showExtraForces: false,
+      showProjections: true
+    };
+
+    // عناصر واجهة المستخدم
+    const chkShowComponents = document.getElementById('chkShowComponents');
+    const chkShowProjection = document.getElementById('chkShowProjection');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnPause = document.getElementById('btnPause');
+    const btnResetBlock = document.getElementById('btnResetBlock');
+    const playText = document.getElementById('playText');
+    const dragHintBadge = document.getElementById('dragHintBadge');
+
+    // عناصر الـ SVG
+    const diagramSvg = document.getElementById('diagramSvg');
+    const blockContainer = document.getElementById('blockContainer');
+    const inclineLine = document.getElementById('inclineLine');
+    const pointA_dot = document.getElementById('pointA_dot');
+    const pointA_label = document.getElementById('pointA_label');
+    const heightLine = document.getElementById('heightLine');
+    const heightLabel = document.getElementById('heightLabel');
+    const alphaArc = document.getElementById('alphaArc');
+    const alphaLabel = document.getElementById('alphaLabel');
+
+    const boxPolygon = document.getElementById('boxPolygon');
+    const contactPointDot = document.getElementById('contactPointDot');
+    const projectionLines = document.getElementById('projectionLines');
+
+    const vec_mg = document.getElementById('vec_mg');
+    const label_mg = document.getElementById('label_mg');
+    const vec_mg_cos = document.getElementById('vec_mg_cos');
+    const label_mg_cos = document.getElementById('label_mg_cos');
+    const vec_mg_sin = document.getElementById('vec_mg_sin');
+    const label_mg_sin = document.getElementById('label_mg_sin');
+    const angleBetweenVecArc = document.getElementById('angleBetweenVecArc');
+    const label_30_deg = document.getElementById('label_30_deg');
+
+    // شاشات عرض الأرقام
+    const calcMg = document.getElementById('calcMg');
+    const calcMgSin = document.getElementById('calcMgSin');
+    const calcMgCos = document.getElementById('calcMgCos');
+    const calcAcc = document.getElementById('calcAcc');
+    const calcSpeed = document.getElementById('calcSpeed');
+
+    function updateScene() {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const height = runX * Math.tan(rad);
+      const ptA = { x: ptB.x - runX, y: groundY - height };
+
+      // تحديث خط السطح المائل
+      inclineLine.setAttribute('x1', ptA.x);
+      inclineLine.setAttribute('y1', ptA.y);
+      inclineLine.setAttribute('x2', ptB.x);
+      inclineLine.setAttribute('y2', ptB.y);
+
+      // تحديث النقطة A
+      pointA_dot.setAttribute('cx', ptA.x);
+      pointA_dot.setAttribute('cy', ptA.y);
+      pointA_label.setAttribute('x', ptA.x - 38);
+      pointA_label.setAttribute('y', ptA.y + 8);
+
+      // تحديث سهم الارتفاع h
+      heightLine.setAttribute('x1', ptA.x);
+      heightLine.setAttribute('y1', ptA.y + 6);
+      heightLine.setAttribute('x2', ptA.x);
+      heightLine.setAttribute('y2', groundY - 6);
+      heightLabel.setAttribute('x', ptA.x + 22);
+      heightLabel.setAttribute('y', (ptA.y + groundY) / 2 + 10);
+
+      // تحديث قطاع الزاوية α المظلل عند النقطة B
+      const arcRadius = 110;
+      const arcStartX = ptB.x - arcRadius;
+      const arcStartY = ptB.y;
+      const arcEndX = ptB.x - arcRadius * Math.cos(rad);
+      const arcEndY = ptB.y - arcRadius * Math.sin(rad);
+      alphaArc.setAttribute('d', `M ${ptB.x} ${ptB.y} L ${arcStartX} ${arcStartY} A ${arcRadius} ${arcRadius} 0 0 1 ${arcEndX} ${arcEndY} Z`);
+      
+      const labelDist = arcRadius * 0.58;
+      const bisectorAngle = rad / 2;
+      const textX = ptB.x - labelDist * Math.cos(bisectorAngle);
+      const textY = ptB.y - labelDist * Math.sin(bisectorAngle);
+      alphaLabel.setAttribute('x', textX);
+      alphaLabel.setAttribute('y', textY);
+      alphaLabel.textContent = `${state.angleDeg}°`;
+
+      // حساب طول المستوى المائل
+      const planeLength = Math.sqrt(runX * runX + height * height);
+
+      // متجهات الوحدة
+      const ux = Math.cos(rad);
+      const uy = Math.sin(rad);
+      const nx = -Math.sin(rad);
+      const ny = -Math.cos(rad);
+
+      // موضع الصندوق على السطح
+      const distFromA = state.progress * (planeLength - boxWidth - 30) + 15;
+      const baseCenterX = ptA.x + distFromA * ux;
+      const baseCenterY = ptA.y + distFromA * uy;
+
+      // حساب رؤوس المربع المنزلق
+      const halfW = boxWidth / 2;
+      const H = boxHeight;
+
+      const p1 = { x: baseCenterX - halfW * ux, y: baseCenterY - halfW * uy };
+      const p2 = { x: baseCenterX + halfW * ux, y: baseCenterY + halfW * uy };
+      const p3 = { x: p2.x + H * nx, y: p2.y + H * ny };
+      const p4 = { x: p1.x + H * nx, y: p1.y + H * ny };
+
+      boxPolygon.setAttribute('points', `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`);
+
+      // نقطة التلامس
+      contactPointDot.setAttribute('cx', p2.x);
+      contactPointDot.setAttribute('cy', p2.y);
+
+      // مركز ثقل الصندوق
+      const cmX = baseCenterX + (H / 2) * nx;
+      const cmY = baseCenterY + (H / 2) * ny;
+
+      // مقياس رسم المتجهات
+      const vectorScale = 2.7;
+      const mgVal = state.mass * g;
+      const mgLen = mgVal * vectorScale;
+      const mgCosLen = mgLen * Math.cos(rad);
+      const mgSinLen = mgLen * Math.sin(rad);
+
+      // 1. سهم الوزن الرأسي mg
+      const mgEndX = cmX;
+      const mgEndY = cmY + mgLen;
+      vec_mg.setAttribute('x1', cmX);
+      vec_mg.setAttribute('y1', cmY);
+      vec_mg.setAttribute('x2', mgEndX);
+      vec_mg.setAttribute('y2', mgEndY);
+      label_mg.setAttribute('x', mgEndX - 18);
+      label_mg.setAttribute('y', mgEndY + 32);
+
+      // 2. سهم المركبة العمودية mg cos α (باللون الأزرق)
+      const cosEndX = cmX - Math.sin(rad) * mgCosLen;
+      const cosEndY = cmY + Math.cos(rad) * mgCosLen;
+      vec_mg_cos.setAttribute('x1', cmX);
+      vec_mg_cos.setAttribute('y1', cmY);
+      vec_mg_cos.setAttribute('x2', cosEndX);
+      vec_mg_cos.setAttribute('y2', cosEndY);
+      
+      label_mg_cos.setAttribute('x', cosEndX - 75);
+      label_mg_cos.setAttribute('y', cosEndY + 18);
+      document.getElementById('tspan_mg_cos_math').setAttribute('x', cosEndX - 75);
+      document.getElementById('tspan_mg_cos_ar').setAttribute('x', cosEndX - 75);
+      document.getElementById('tspan_mg_cos_ar').setAttribute('dy', '18');
+
+      // 3. سهم المركبة الموازية mg sin α (باللون البرتقالي)
+      const sinEndX = cmX + ux * mgSinLen;
+      const sinEndY = cmY + uy * mgSinLen;
+      vec_mg_sin.setAttribute('x1', cmX);
+      vec_mg_sin.setAttribute('y1', cmY);
+      vec_mg_sin.setAttribute('x2', sinEndX);
+      vec_mg_sin.setAttribute('y2', sinEndY);
+
+      label_mg_sin.setAttribute('x', cmX + ux * 45 - 20);
+      label_mg_sin.setAttribute('y', cmY - 24);
+      document.getElementById('tspan_mg_sin_math').setAttribute('x', cmX + ux * 45 - 20);
+      document.getElementById('tspan_mg_sin_ar').setAttribute('x', cmX + ux * 45 - 20);
+      document.getElementById('tspan_mg_sin_ar').setAttribute('dy', '18');
+
+      // 4. خطوط الإسقاط
+      if (state.showProjections && state.showComponents) {
+        projectionLines.style.display = 'block';
+        projectionLines.setAttribute('d', `M ${sinEndX} ${sinEndY} L ${mgEndX} ${mgEndY} L ${cosEndX} ${cosEndY}`);
+      } else {
+        projectionLines.style.display = 'none';
+      }
+
+      // 5. قطاع الزاوية المظلل بين المتجهين
+      const vecArcR = 50;
+      const arcVecStartX = cmX - vecArcR * Math.sin(rad);
+      const arcVecStartY = cmY + vecArcR * Math.cos(rad);
+      const arcVecEndX = cmX;
+      const arcVecEndY = cmY + vecArcR;
+      angleBetweenVecArc.setAttribute('d', `M ${cmX} ${cmY} L ${arcVecStartX} ${arcVecStartY} A ${vecArcR} ${vecArcR} 0 0 0 ${arcVecEndX} ${arcVecEndY} Z`);
+      
+      const vecLabelDist = vecArcR * 0.62;
+      const vecBisector = rad / 2;
+      const vecTextX = cmX - vecLabelDist * Math.sin(vecBisector);
+      const vecTextY = cmY + vecLabelDist * Math.cos(vecBisector);
+      label_30_deg.setAttribute('x', vecTextX);
+      label_30_deg.setAttribute('y', vecTextY);
+      label_30_deg.textContent = `${state.angleDeg}°`;
+
+      // 6. التحكم بالظهور
+      const compVisibility = state.showComponents ? 'block' : 'none';
+      vec_mg_cos.style.display = compVisibility;
+      label_mg_cos.style.display = compVisibility;
+      vec_mg_sin.style.display = compVisibility;
+      label_mg_sin.style.display = compVisibility;
+      angleBetweenVecArc.style.display = compVisibility;
+      label_30_deg.style.display = compVisibility;
+
+      // تحديث القيم الرقمية
+      const F_parallel = mgVal * Math.sin(rad);
+      const F_perp = mgVal * Math.cos(rad);
+      const acceleration = g * Math.sin(rad);
+
+      calcMg.textContent = mgVal.toFixed(1);
+      calcMgSin.textContent = F_parallel.toFixed(1);
+      calcMgCos.textContent = F_perp.toFixed(1);
+      calcAcc.textContent = acceleration.toFixed(2);
+      calcSpeed.textContent = state.velocity.toFixed(2);
+    }
+
+    // دورة حركة المحاكاة الفيزيائية (تسارع الجاذبية والانزلاق)
+    let lastTime = null;
+    function physicsLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.04);
+      lastTime = timestamp;
+
+      if (state.isPlaying && !state.isDragging) {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const acc = g * Math.sin(rad);
+        state.velocity += acc * dt;
+        
+        const height = runX * Math.tan(rad);
+        const planeLength = Math.sqrt(runX * runX + height * height);
+        const stepPercent = (state.velocity * dt * 45) / planeLength;
+        
+        state.progress += stepPercent;
+
+        if (state.progress >= 0.96) {
+          state.progress = 0.96;
+          state.isPlaying = false;
+          state.velocity = 0;
+          playText.textContent = 'إعادة الانزلاق';
+        }
+        updateScene();
+      }
+
+      requestAnimationFrame(physicsLoop);
+    }
+    requestAnimationFrame(physicsLoop);
+
+    // ==========================================
+    // منطق التفاعل بالسحب المباشر (Drag & Drop)
+    // ==========================================
+    function getSvgCoordinates(e) {
+      const pt = diagramSvg.createSVGPoint();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pt.x = clientX;
+      pt.y = clientY;
+      const svgP = pt.matrixTransform(diagramSvg.getScreenCTM().inverse());
+      return { x: svgP.x, y: svgP.y };
+    }
+
+    function projectPointToInclineProgress(x, y) {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const height = runX * Math.tan(rad);
+      const ptA = { x: ptB.x - runX, y: groundY - height };
+
+      const dx = ptB.x - ptA.x;
+      const dy = ptB.y - ptA.y;
+      const lengthSq = dx * dx + dy * dy;
+
+      // إسقاط المتجه على قطعة السطح المائل
+      let t = ((x - ptA.x) * dx + (y - ptA.y) * dy) / lengthSq;
+      t = Math.max(0.04, Math.min(0.96, t));
+      return t;
+    }
+
+    function onPointerDown(e) {
+      state.isDragging = true;
+      state.isPlaying = false;
+      state.velocity = 0;
+      blockContainer.classList.add('is-dragging');
+      if (dragHintBadge) dragHintBadge.style.opacity = '0.3';
+      
+      const pos = getSvgCoordinates(e);
+      state.progress = projectPointToInclineProgress(pos.x, pos.y);
+      updateScene();
+    }
+
+    function onPointerMove(e) {
+      if (!state.isDragging) return;
+      e.preventDefault();
+      const pos = getSvgCoordinates(e);
+      state.progress = projectPointToInclineProgress(pos.x, pos.y);
+      updateScene();
+    }
+
+    function onPointerUp() {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+      blockContainer.classList.remove('is-dragging');
+      if (dragHintBadge) dragHintBadge.style.opacity = '1';
+
+      // إفلات الصندوق لينزلق حراً إذا لم يكن في أسفل السطح
+      if (state.progress < 0.94) {
+        state.isPlaying = true;
+        playText.textContent = 'قيد الانزلاق...';
+      }
+    }
+
+    // ربط أحداث الفأرة (Mouse Events)
+    blockContainer.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    // ربط أحداث اللمس للشاشات المحمولة (Touch Events)
+    blockContainer.addEventListener('touchstart', onPointerDown, { passive: false });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('touchcancel', onPointerUp);
+
+    // ربط أزرار التحكم البسيطة
+    chkShowComponents.addEventListener('change', (e) => {
+      state.showComponents = e.target.checked;
+      updateScene();
+    });
+
+    chkShowProjection.addEventListener('change', (e) => {
+      state.showProjections = e.target.checked;
+      updateScene();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (state.progress >= 0.94) {
+        state.progress = 0.15;
+        state.velocity = 0;
+      }
+      state.isPlaying = true;
+      playText.textContent = 'قيد الانزلاق...';
+    });
+
+    btnPause.addEventListener('click', () => {
+      state.isPlaying = false;
+      state.velocity = 0;
+      playText.textContent = 'متابعة الانزلاق';
+      updateScene();
+    });
+
+    btnResetBlock.addEventListener('click', () => {
+      state.isPlaying = false;
+      state.progress = 0.18;
+      state.velocity = 0;
+      playText.textContent = 'إفلات وانزلاق';
+      updateScene();
+    });
+
+    // بدء التشغيل لأول مرة
+    updateScene();
+  </script>
+</body>
+</html>

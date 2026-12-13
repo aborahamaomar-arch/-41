@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اكتشف بنفسك (٤) - تصنيف الكميات الفيزيائية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f7f7f9;
+      color: #2e2633;
+      user-select: none;
+    }
+    
+    .formula-font {
+      font-family: 'Amiri', serif, sans-serif;
+    }
+
+    /* ألوان التصميم المستوحاة من الصورة الأصلية */
+    :root {
+      --primary-purple: #6a4a6e;
+      --deep-purple: #4e3552;
+      --olive-green: #677b53;
+      --light-green: #7d9365;
+      --soft-pink: #c79ba8;
+      --border-purple: #75527a;
+      --circle-bg: #ece6ed;
+    }
+
+    /* حركة نبض خفيفة عند الاختيار */
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .pill-item {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      touch-action: none;
+    }
+    .pill-item:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 18px rgba(106, 74, 110, 0.25);
+    }
+    .pill-item.dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    .pill-item.selected {
+      box-shadow: 0 0 0 3px #677b53, 0 8px 16px rgba(0,0,0,0.15);
+      transform: scale(1.08);
+    }
+
+    .drop-box {
+      transition: all 0.3s ease;
+    }
+    .drop-box.drag-over {
+      border-color: #677b53 !important;
+      background-color: #f2f7ed !important;
+      transform: translateY(-2px);
+    }
+    .ai-badge {
+      background: linear-gradient(135deg, #75527a, #677b53);
+      color: white;
+    }
+    .pulse-glow {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(106, 74, 110, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(106, 74, 110, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 md:py-8 px-2 sm:px-4 flex flex-col items-center justify-start">
+
+  <main class="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+
+    <!-- شريط الرأس الزخرفي العلوي المتطابق مع الكتاب -->
+    <header class="relative w-full overflow-hidden bg-white pt-2">
+      <!-- الخطوط المنحنية الملونة (SVG) مثل رأس الصفحة بالصورة -->
+      <div class="w-full h-24 sm:h-32 relative">
+        <svg class="w-full h-full preserve-3d" viewBox="0 0 1200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- الشريحة البنفسجية الداكنة -->
+          <path d="M-50,0 L60,110 C220,20 450,15 700,55 C900,85 1100,50 1250,20 L1250,0 Z" fill="#654869" />
+          <!-- الشريحة الخضراء الزيتونية -->
+          <path d="M-50,20 L120,135 C30,65 240,40 500,45 C750,50 1000,75 1250,35 L1250,0 L-50,0 Z" fill="#6d8157" opacity="0.9" />
+          <!-- الشريحة الوردية الخفيفة -->
+          <path d="M-50,45 L150,145 C-10,95 180,60 480,50 C800,40 1050,80 1250,40 L1250,20 Z" fill="#c39aa7" opacity="0.8" />
+        </svg>
+
+        <!-- علامات هامش الكتاب المطبوع -->
+        <div class="absolute left-4 top-2 text-slate-400 font-mono text-xs select-none">|</div>
+        <div class="absolute right-4 top-2 text-slate-400 font-mono text-xs select-none">|</div>
+
+        <!-- أرقام الدرس وعنوانه في الجزء العلوي الأيسر بالنسبة للناظر / الأيمن للصفحة -->
+        <div class="absolute top-3 left-6 sm:left-12 text-left rtl:text-right">
+          <div class="inline-block font-mono font-bold text-base sm:text-lg text-slate-700 tracking-wider">
+            [ 2-1 ]
+          </div>
+          <div class="text-sm sm:text-base font-bold text-[#443048]">
+            الدرس الثاني: الكميات الفيزيائية
+          </div>
+          <div class="text-xs sm:text-sm font-medium text-[#5e744a] flex items-center gap-1 mt-0.5">
+            <span>إعداد:</span>
+            <span class="font-bold text-[#443048]">أ. محمد السيد عبد الله</span>
+            <span class="text-[11px] text-slate-500">(معلم الفيزياء)</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-4 sm:p-7 md:p-9 pt-2">
+      
+      <!-- الصندوق الرئيسي الذي يحاكي إطار الصورة -->
+      <div class="relative border-2 border-[#77547b] rounded-3xl pt-8 pb-7 px-4 sm:px-8 mt-4 bg-[#fdfcff] shadow-sm">
+        
+        <!-- لسان عنوان النشاط: اكتشف بنفسك (٤) -->
+        <div class="absolute -top-5 right-6 sm:right-12 bg-[#6b7f56] text-white font-bold text-sm sm:text-base px-6 py-1.5 rounded-2xl shadow-sm flex items-center gap-2">
+          <span>اكتشف بنفسك ( ٤ ) ..</span>
+        </div>
+
+        <!-- نص السؤال من الصورة -->
+        <div class="text-center md:text-right mb-6">
+          <p class="text-lg sm:text-xl md:text-2xl font-bold text-[#2a222e] leading-relaxed">
+            لاحظ معادلات الأبعاد للكميات الفيزيائية التي درستها . هل تستطيع أن تصنفها إلى مجموعتين ؟ وما المعيار الذي اعتمدت عليه في التصنيف ؟
+          </p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            (اسحب الكميات إلى إحدى المجموعتين في الأسفل، أو انقر على الكمية لاختيارها ثم انقر على المجموعة لنقلها)
+          </p>
+        </div>
+
+        <!-- منطقة الكميات الفيزيائية الست الأصلية بنفس تموضع الصورة -->
+        <div id="source-pool" class="min-h-[140px] p-4 rounded-2xl bg-white/70 border border-dashed border-[#bfaac0] flex flex-wrap justify-center items-center gap-4 sm:gap-7 transition-all">
+          
+          <!-- عنصر M -->
+          <div draggable="true" data-id="M" data-type="fundamental" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-xl sm:text-2xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ M ]
+            </span>
+          </div>
+
+          <!-- عنصر L² -->
+          <div draggable="true" data-id="L2" data-type="derived" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-xl sm:text-2xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ L<sup>2</sup> ]
+            </span>
+          </div>
+
+          <!-- عنصر T -->
+          <div draggable="true" data-id="T" data-type="fundamental" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-xl sm:text-2xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ T ]
+            </span>
+          </div>
+
+          <!-- عنصر L/T -->
+          <div draggable="true" data-id="LT" data-type="derived" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-lg sm:text-xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ L / T ]
+            </span>
+          </div>
+
+          <!-- عنصر L -->
+          <div draggable="true" data-id="L" data-type="fundamental" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-xl sm:text-2xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ L ]
+            </span>
+          </div>
+
+          <!-- عنصر L³ -->
+          <div draggable="true" data-id="L3" data-type="derived" class="pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#eee7ee] border-2 border-[#806085] flex items-center justify-center shadow-md select-none group">
+            <span class="formula-font text-xl sm:text-2xl font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform">
+              [ L<sup>3</sup> ]
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- منطقة التقسيم إلى مجموعتين مصممة بنفس الطابع -->
+      <section class="mt-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-[#4e3552] flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#677b53]"></span>
+            مكان تقسيم الكميات إلى مجموعتين :
+          </h2>
+          <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+            المتبقي للتصنيف: <strong id="remaining-counter" class="text-[#654869]">6</strong>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          
+          <!-- المجموعة الأولى -->
+          <div id="dropzone-1" data-zone="group-1" class="drop-box min-h-[170px] bg-[#f9f7fa] border-2 border-dashed border-[#8d6994] rounded-3xl p-4 flex flex-col justify-between shadow-inner hover:bg-[#f6f2f8] cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between border-b border-[#e1d5e3] pb-2 mb-3">
+                <span class="font-bold text-[#5a3852] text-base sm:text-lg flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#5a3852] text-white text-xs flex items-center justify-center">١</span>
+                  المجموعة الأولى
+                </span>
+                <span class="text-xs text-slate-400">أسقط الكميات هنا</span>
+              </div>
+              <div class="items-container flex flex-wrap gap-3 items-center justify-center min-h-[70px]"></div>
+            </div>
+            <!-- وسم ذكي يظهر بعد التحقق -->
+            <div class="group-label text-center text-xs font-semibold py-1 rounded-lg text-[#5a3852] bg-purple-50 hidden mt-2">
+              الكميات الأساسية (كتلة، طول، زمن)
+            </div>
+          </div>
+
+          <!-- المجموعة الثانية -->
+          <div id="dropzone-2" data-zone="group-2" class="drop-box min-h-[170px] bg-[#f7f9f5] border-2 border-dashed border-[#7c9264] rounded-3xl p-4 flex flex-col justify-between shadow-inner hover:bg-[#f2f6ee] cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between border-b border-[#dce6d3] pb-2 mb-3">
+                <span class="font-bold text-[#50633e] text-base sm:text-lg flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#50633e] text-white text-xs flex items-center justify-center">٢</span>
+                  المجموعة الثانية
+                </span>
+                <span class="text-xs text-slate-400">أسقط الكميات هنا</span>
+              </div>
+              <div class="items-container flex flex-wrap gap-3 items-center justify-center min-h-[70px]"></div>
+            </div>
+            <!-- وسم ذكي يظهر بعد التحقق -->
+            <div class="group-label text-center text-xs font-semibold py-1 rounded-lg text-[#50633e] bg-emerald-50 hidden mt-2">
+              الكميات المشتقة (مساحة، حجم، سرعة)
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- إجابة الشق الثاني من السؤال: وما المعيار الذي اعتمدت عليه في التصنيف؟ -->
+      <section class="mt-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <label for="criterion-input" class="block font-bold text-base sm:text-lg text-[#3f2a43] mb-2">
+          سؤال النقاش: ما المعيار الذي اعتمدت عليه في التصنيف ؟
+        </label>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input 
+            type="text" 
+            id="criterion-input" 
+            placeholder="اكتب المعيار هنا (مثال: كميات أساسية وكميات مشتقة...)"
+            class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#75527a] focus:border-transparent"
+          >
+          <button 
+            id="ai-eval-btn" 
+            type="button" 
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#654869] hover:bg-[#533856] text-white transition flex items-center justify-center gap-2 shadow-sm active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <span>تقييم بالذكاء الاصطناعي (Gemini)</span>
+          </button>
+          <button 
+            id="reveal-explanation-btn" 
+            type="button" 
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#efeaf1] hover:bg-[#dfd4e3] text-[#55365a] transition flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>عرض التفسير النموذجي</span>
+          </button>
+        </div>
+
+        <!-- بطاقة نتيجة تقييم الذكاء الاصطناعي -->
+        <div id="ai-eval-result" class="hidden mt-4 p-4 rounded-xl border border-purple-200 bg-purple-50/70 text-sm leading-relaxed transition-all">
+          <div class="flex items-center justify-between flex-wrap gap-2 border-b border-purple-200/60 pb-2 mb-2">
+            <div class="flex items-center gap-2 font-bold text-[#55365a]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#654869] animate-ping"></span>
+              <span>تقييم المعلم الذكي لإجابتك:</span>
+            </div>
+            <!-- زر النطق الصوتي لتقييم المعلم بواسطة Gemini TTS -->
+            <button 
+              id="speak-eval-btn" 
+              type="button" 
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-purple-300 text-xs font-bold text-[#55365a] hover:bg-purple-100 transition shadow-xs"
+              title="الاستماع الصوتي لتقييم المعلم"
+            >
+              <svg class="w-3.5 h-3.5 text-[#654869]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+              <span id="speak-eval-text">استمع صوتياً (Gemini TTS)</span>
+            </button>
+          </div>
+          <div id="ai-eval-content" class="text-slate-700 whitespace-pre-line"></div>
+        </div>
+
+        <!-- صندوق التفسير النموذجي المخفي -->
+        <div id="criterion-answer" class="hidden mt-4 p-4 rounded-xl bg-[#f4f7f1] border-r-4 border-[#6b7f56] text-sm sm:text-base text-slate-800 leading-relaxed animate-fade-in">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <strong class="text-[#51633f] text-base">المعيار العلمي المعتمد للتصنيف:</strong>
+            <button 
+              id="speak-model-btn" 
+              type="button" 
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-[#51633f] hover:bg-emerald-50 transition shadow-xs"
+            >
+              <svg class="w-3.5 h-3.5 text-[#677b53]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+              <span id="speak-model-text">نطق الشرح النموذجي</span>
+            </button>
+          </div>
+          <p>
+            تُصنّف الكميات الفيزيائية حسب طبيعتها إلى:
+          </p>
+          <ul class="list-disc list-inside mt-1 space-y-1 text-slate-700">
+            <li><strong>كميات أساسية (Fundamental Quantities):</strong> لا تُعرّف بدلالة غيرها مثل الكتلة <code class="font-bold text-[#55365a]">[M]</code>، الطول <code class="font-bold text-[#55365a]">[L]</code>، والزمن <code class="font-bold text-[#55365a]">[T]</code>.</li>
+            <li><strong>كميات مشتقة (Derived Quantities):</strong> تُشتق من الكميات الأساسية مثل المساحة <code class="font-bold text-[#55365a]">[L²]</code>، الحجم <code class="font-bold text-[#55365a]">[L³]</code>، والسرعة <code class="font-bold text-[#55365a]">[L/T]</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- قسم مختبرات وتطبيقات الذكاء الاصطناعي المتقدمة (Gemini Labs) -->
+      <section class="mt-8 bg-gradient-to-br from-[#faf7fb] via-[#f7f9f5] to-[#f4f7f2] border border-[#d6c7d9] rounded-3xl p-5 sm:p-7 shadow-sm">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e2d5e5] pb-4 mb-5">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ai-badge shadow-xs">
+                ✨ قدرات الذكاء الاصطناعي (Gemini Multimodal Suite)
+              </span>
+              <span class="text-xs font-semibold text-[#677b53] bg-emerald-100/60 px-2 py-0.5 rounded-md">
+                نصوص • صور • صوت TTS
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-[#4c344f]">المختبر الفيزيائي الذكي لمعادلات الأبعاد</h3>
+            <p class="text-xs sm:text-sm text-slate-500">استكشف واستنتج أبعاد القوانين، ولّد رسومات علمية بالذكاء الاصطناعي، واختبر معلوماتك صوتياً وتفاعلياً.</p>
+          </div>
+        </div>
+
+        <!-- أزرار تبويب الأدوات الذكية -->
+        <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-200 pb-3">
+          <button id="tab-btn-derive" class="tab-trigger px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#654869] text-white shadow-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>مختبر تجانس القوانين والاستنتاج</span>
+          </button>
+          <button id="tab-btn-image" class="tab-trigger px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#677b53]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <span>توليد نموذج بصري للبعد (Nano Banana)</span>
+          </button>
+          <button id="tab-btn-quiz" class="tab-trigger px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>تحدي الاختبار التفاعلي السريع</span>
+          </button>
+          <button id="tab-btn-chat" class="tab-trigger px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#55365a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            <span>اسأل المعلم وتوليد كميات</span>
+          </button>
+        </div>
+
+        <!-- محتوى التبويب 1: مختبر التحقق من تجانس القوانين واستنتاج الأبعاد -->
+        <div id="tab-panel-derive" class="tab-panel">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <h4 class="font-bold text-base text-[#4e3552] mb-1 flex items-center gap-2">
+              <span>🔬 استنتج معادلة الأبعاد وتحقق من صحة القانون الفيزيائي</span>
+            </h4>
+            <p class="text-xs text-slate-500 mb-3">
+              اكتب أي قانون فيزيائي (أو اختر من الأمثلة المقترحة)، وسيقوم Gemini بحساب أبعاد الطرفين والتحقق من تجانس المعادلة (Dimensional Homogeneity) مع وحدة القياس الدولية:
+            </p>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="text-xs font-bold text-slate-500 py-1">أمثلة سريعة:</span>
+              <button type="button" class="preset-formula-btn px-2.5 py-1 text-xs rounded-lg bg-purple-50 text-[#5a3852] hover:bg-purple-100 font-mono font-bold" data-formula="طاقة الحركة = 0.5 * الكتلة * (السرعة)^2">KE = 1/2 m v²</button>
+              <button type="button" class="preset-formula-btn px-2.5 py-1 text-xs rounded-lg bg-purple-50 text-[#5a3852] hover:bg-purple-100 font-mono font-bold" data-formula="القوة = الكتلة * التسارع">F = m a</button>
+              <button type="button" class="preset-formula-btn px-2.5 py-1 text-xs rounded-lg bg-purple-50 text-[#5a3852] hover:bg-purple-100 font-mono font-bold" data-formula="الضغط = القوة / المساحة">P = F / A</button>
+              <button type="button" class="preset-formula-btn px-2.5 py-1 text-xs rounded-lg bg-purple-50 text-[#5a3852] hover:bg-purple-100 font-mono font-bold" data-formula="طاقة الوضع = الكتلة * عجلة الجاذبية * الارتفاع">PE = m g h</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input 
+                type="text" 
+                id="formula-user-input" 
+                placeholder="اكتب القانون، مثلاً: السرعة = المسافة / الزمن أو F = m * a" 
+                class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#654869]"
+              >
+              <button 
+                id="derive-formula-btn" 
+                type="button" 
+                class="px-5 py-2.5 rounded-xl bg-[#654869] hover:bg-[#523755] text-white font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+              >
+                <span>تحليل وتجانس الأبعاد</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              </button>
+            </div>
+
+            <div id="derive-result-box" class="hidden mt-4 p-4 rounded-xl border border-slate-200 bg-[#fdfcff] text-sm">
+              <div id="derive-result-content"></div>
+              <div class="mt-3 pt-3 border-t border-slate-200 flex justify-end">
+                <button 
+                  id="speak-derivation-btn" 
+                  type="button" 
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f0eaf2] text-[#55365a] hover:bg-[#e4d7e7] text-xs font-bold transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                  <span id="speak-derivation-text">استمع لشرح الاستنتاج بالصوت</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- محتوى التبويب 2: توليد نموذج بصري تعليمي للبعد عبر Gemini 3.1 Flash Image -->
+        <div id="tab-panel-image" class="tab-panel hidden">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <h4 class="font-bold text-base text-[#50633e] mb-1 flex items-center gap-2">
+              <span>🎨 توليد رسم علمي توضيحي لمعادلة البعد (Gemini 3.1 Flash Image)</span>
+            </h4>
+            <p class="text-xs text-slate-500 mb-3">
+              أنشئ لوحة علمية مرسومة بالذكاء الاصطناعي توضح الفرق الهندسي والفيزيائي بين الأبعاد (مثل بعد الطول L أحادي البعد، ومساحة L² ثنائية البعد، وحجم L³ ثلاثي الأبعاد، أو السرعة L/T):
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="image-dimension-select" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#677b53] bg-white">
+                <option value="Comparison">مقارنة هندسية شاملة: الطول [L] والمساحة [L²] والحجم [L³]</option>
+                <option value="Speed">السرعة [L/T] كمسافة مقسومة على زمن مع سيارة وحركة</option>
+                <option value="Volume">الحجم المكعب [L³] مقابل الطول الخطي [L]</option>
+                <option value="Area">المساحة المستوية [L²] في شبكة مربعات هندسية</option>
+              </select>
+              <button 
+                id="generate-image-btn" 
+                type="button" 
+                class="px-5 py-2 rounded-xl bg-[#677b53] hover:bg-[#566845] text-white font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>توليد اللوحة التوضيحية</span>
+              </button>
+            </div>
+
+            <div id="image-gen-container" class="mt-4 hidden text-center">
+              <div id="image-loading-state" class="py-10 flex flex-col items-center justify-center text-slate-500">
+                <div class="w-10 h-10 border-4 border-[#677b53] border-t-transparent rounded-full animate-spin mb-3"></div>
+                <span class="text-sm font-semibold">يقوم نموذج Gemini 3.1 Flash Image برسم المخطط العلمي الفيزيائي بدقة...</span>
+              </div>
+              <div id="image-display-box" class="hidden">
+                <img id="ai-generated-img" src="" alt="رسم توضيحي لمعادلات الأبعاد" class="max-h-[380px] w-auto mx-auto rounded-xl shadow-md border border-slate-200">
+                <p id="image-caption" class="text-xs text-slate-500 mt-2 font-medium"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- محتوى التبويب 3: اختبار التحدي التفاعلي السريع -->
+        <div id="tab-panel-quiz" class="tab-panel hidden">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div>
+                <h4 class="font-bold text-base text-[#4e3552]">🎯 بنك أسئلة وتحديات معادلات الأبعاد</h4>
+                <p class="text-xs text-slate-500">ولّد أسئلة اختيار من متعدد تفاعلية مخصصة من Gemini لاختبار فهمك السريع للدرس.</p>
+              </div>
+              <button 
+                id="generate-quiz-btn" 
+                type="button" 
+                class="px-4 py-2 rounded-xl bg-[#654869] hover:bg-[#523755] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>توليد تحدٍ جديد (٣ أسئلة)</span>
+              </button>
+            </div>
+
+            <div id="quiz-container" class="space-y-4">
+              <div id="quiz-placeholder" class="text-center py-6 text-slate-400 text-sm">
+                اضغط على زر "توليد تحدٍ جديد" ليقوم Gemini بإنشاء أسئلة تفاعلية مع التحقق الفوري والشرح.
+              </div>
+              <div id="quiz-loading" class="hidden text-center py-8 text-slate-500">
+                <div class="inline-block w-8 h-8 border-3 border-[#654869] border-t-transparent rounded-full animate-spin mb-2"></div>
+                <p class="text-sm font-bold">جارٍ إعداد الأسئلة التعليمية بواسطة Gemini...</p>
+              </div>
+              <div id="quiz-questions-list" class="space-y-4 hidden"></div>
+              <div id="quiz-score-box" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold text-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- محتوى التبويب 4: مساعد المعلم وتوليد كميات إضافية -->
+        <div id="tab-panel-chat" class="tab-panel hidden">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h4 class="font-bold text-base text-[#4c344f]">مساعد الفيزياء وتوليد كميات إضافية للحوض</h4>
+                <p class="text-xs text-slate-500">أضف عناصر جديدة لمربعات السحب والإفلات أو استفسر عن أي نقطة غامضة.</p>
+              </div>
+              <button 
+                id="ai-generate-quantities-btn" 
+                class="px-4 py-2 rounded-xl bg-[#677b53] hover:bg-[#566845] text-white font-bold text-xs shadow transition flex items-center justify-center gap-1.5 active:scale-95"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                <span>توليد كميات فيزيائية جديدة للحوض</span>
+              </button>
+            </div>
+
+            <div id="ai-generate-status" class="hidden mb-3 text-xs sm:text-sm font-semibold text-[#654869] p-2 bg-purple-50 rounded-lg"></div>
+
+            <div>
+              <label for="ai-question-input" class="block text-xs sm:text-sm font-bold text-[#443048] mb-1.5">
+                اسأل المعلم الذكي عن أي كمية أو صيغة أبعاد:
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input 
+                  type="text" 
+                  id="ai-question-input" 
+                  placeholder="مثال: لماذا تعتبر الكثافة كمية مشتقة؟ وما وحدة قياسها الدولية؟" 
+                  class="flex-1 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#677b53]"
+                >
+                <button 
+                  id="ai-ask-btn" 
+                  class="px-5 py-2 rounded-xl bg-[#4e3552] hover:bg-[#3d2940] text-white font-bold text-sm transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+                >
+                  <span>إرسال</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+              </div>
+              <div id="ai-chat-reply" class="hidden mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed shadow-xs"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button 
+            id="check-btn" 
+            class="px-7 py-3 rounded-2xl bg-[#654869] hover:bg-[#523755] active:scale-95 text-white font-bold text-base shadow-md transition-all flex items-center gap-2"
+          >
+            <span>تحقق من التصنيف</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          </button>
+
+          <button 
+            id="reset-btn" 
+            class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition-all"
+          >
+            إعادة تعيين
+          </button>
+        </div>
+
+        <div id="status-message" class="text-sm font-bold transition-all"></div>
+      </div>
+
+    </div>
+
+    <!-- تذييل أنيق للصفحة -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-3.5 px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        الفيزياء للصف الأول الثانوي • أبعاد الكميات الفيزيائية (Dimensional Analysis)
+      </div>
+      <div class="font-bold text-[#4e3552] flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-xs">
+        <svg class="w-4 h-4 text-[#677b53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+        <span>إعداد معلم الفيزياء: <strong class="text-[#3c293f]">أ. محمد السيد عبد الله</strong></span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const pills = document.querySelectorAll('.pill-item');
+      const dropzones = [
+        document.getElementById('dropzone-1'),
+        document.getElementById('dropzone-2'),
+        document.getElementById('source-pool')
+      ];
+      const remainingCounter = document.getElementById('remaining-counter');
+      const checkBtn = document.getElementById('check-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const statusMsg = document.getElementById('status-message');
+      const revealBtn = document.getElementById('reveal-explanation-btn');
+      const criterionAnswer = document.getElementById('criterion-answer');
+      const sourcePool = document.getElementById('source-pool');
+
+      // عناصر الذكاء الاصطناعي
+      const apiKey = ""; // يوفره بيئة التشغيل تلقائياً
+      const aiEvalBtn = document.getElementById('ai-eval-btn');
+      const aiEvalResult = document.getElementById('ai-eval-result');
+      const aiEvalContent = document.getElementById('ai-eval-content');
+      const criterionInput = document.getElementById('criterion-input');
+      const aiGenBtn = document.getElementById('ai-generate-quantities-btn');
+      const aiGenStatus = document.getElementById('ai-generate-status');
+      const aiAskBtn = document.getElementById('ai-ask-btn');
+      const aiQuestionInput = document.getElementById('ai-question-input');
+      const aiChatReply = document.getElementById('ai-chat-reply');
+
+      // عناصر TTS ومختبر الاستنتاج والرسوم والاختبار
+      const speakEvalBtn = document.getElementById('speak-eval-btn');
+      const speakEvalText = document.getElementById('speak-eval-text');
+      const speakModelBtn = document.getElementById('speak-model-btn');
+      const speakModelText = document.getElementById('speak-model-text');
+      
+      const tabDeriveBtn = document.getElementById('tab-btn-derive');
+      const tabImageBtn = document.getElementById('tab-btn-image');
+      const tabQuizBtn = document.getElementById('tab-btn-quiz');
+      const tabChatBtn = document.getElementById('tab-btn-chat');
+      const tabPanels = {
+        derive: document.getElementById('tab-panel-derive'),
+        image: document.getElementById('tab-panel-image'),
+        quiz: document.getElementById('tab-panel-quiz'),
+        chat: document.getElementById('tab-panel-chat'),
+      };
+
+      const deriveFormulaBtn = document.getElementById('derive-formula-btn');
+      const formulaUserInput = document.getElementById('formula-user-input');
+      const deriveResultBox = document.getElementById('derive-result-box');
+      const deriveResultContent = document.getElementById('derive-result-content');
+      const speakDerivationBtn = document.getElementById('speak-derivation-btn');
+      const speakDerivationText = document.getElementById('speak-derivation-text');
+
+      const generateImageBtn = document.getElementById('generate-image-btn');
+      const imageDimensionSelect = document.getElementById('image-dimension-select');
+      const imageGenContainer = document.getElementById('image-gen-container');
+      const imageLoadingState = document.getElementById('image-loading-state');
+      const imageDisplayBox = document.getElementById('image-display-box');
+      const aiGeneratedImg = document.getElementById('ai-generated-img');
+      const imageCaption = document.getElementById('image-caption');
+
+      const generateQuizBtn = document.getElementById('generate-quiz-btn');
+      const quizQuestionsList = document.getElementById('quiz-questions-list');
+      const quizLoading = document.getElementById('quiz-loading');
+      const quizPlaceholder = document.getElementById('quiz-placeholder');
+      const quizScoreBox = document.getElementById('quiz-score-box');
+
+      let currentAudio = null;
+      let lastEvaluationRawText = "";
+      let lastDerivationRawText = "";
+
+      let selectedPill = null;
+
+      // تحويل Base64 إلى ArrayBuffer لمعالجة صوت PCM الخام
+      function base64ToArrayBuffer(base64) {
+        const binaryString = window.atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      // بناء حاوية WAV القياسية من بيانات PCM 16-bit
+      function pcmToWav(pcm16, sampleRate) {
+        const numChannels = 1;
+        const bitsPerSample = 16;
+        const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+        const blockAlign = numChannels * (bitsPerSample / 8);
+        const dataSize = pcm16.length * 2;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeString(v, offset, str) {
+          for (let i = 0; i < str.length; i++) {
+            v.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeString(view, 0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeString(view, 8, 'WAVE');
+        writeString(view, 12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM Format
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitsPerSample, true);
+        writeString(view, 36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const pcmBytes = new Int16Array(buffer, 44);
+        pcmBytes.set(pcm16);
+
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      // دالة استدعاء وتحويل النص إلى صوت طبيعي عبر Gemini 2.5 Flash TTS
+      async function playGeminiTTS(textToSpeak, statusBtn, statusLabel, defaultLabelText, voiceName = "Kore") {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+        }
+
+        if (!textToSpeak || !textToSpeak.trim()) return;
+
+        const originalBtnText = defaultLabelText;
+        statusBtn.disabled = true;
+        statusLabel.textContent = "⏳ جارٍ توليد الصوت بالذكاء الاصطناعي...";
+
+        try {
+          const cleanText = textToSpeak.replace(/[#*`_\[\]]/g, ' ').substring(0, 500);
+          const payload = {
+            contents: [{
+              parts: [{ text: `تحدث بأسلوب معلم فيزياء مشجع ومتقن باللغة العربية الفصحى: ${cleanText}` }]
+            }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: voiceName }
+                }
+              }
+            },
+            model: "gemini-2.5-flash-preview-tts"
+          };
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error('فشل جلب الصوت من Gemini TTS');
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType;
+
+          if (audioData && mimeType && mimeType.startsWith("audio/")) {
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const pcmBuffer = base64ToArrayBuffer(audioData);
+            const pcm16 = new Int16Array(pcmBuffer);
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            const audioUrl = URL.createObjectURL(wavBlob);
+
+            currentAudio = new Audio(audioUrl);
+            statusLabel.textContent = "🔊 جارٍ تشغيل الصوت...";
+
+            currentAudio.onended = () => {
+              statusLabel.textContent = originalBtnText;
+              statusBtn.disabled = false;
+            };
+            currentAudio.onerror = () => {
+              statusLabel.textContent = originalBtnText;
+              statusBtn.disabled = false;
+            };
+
+            await currentAudio.play();
+          } else {
+            throw new Error('تنسيق صوتي غير صالح');
+          }
+        } catch (error) {
+          statusLabel.textContent = "عذراً، تعذر تشغيل الصوت";
+          setTimeout(() => {
+            statusLabel.textContent = originalBtnText;
+            statusBtn.disabled = false;
+          }, 2500);
+        }
+      }
+
+      // دالة استدعاء Gemini مع التراجع الأسي (Exponential Backoff)
+      async function callGemini(payload, model = "gemini-3-flash-preview", retries = 3, delay = 1000) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            if (response.status === 429 && retries > 0) {
+              await new Promise(res => setTimeout(res, delay));
+              return callGemini(payload, model, retries - 1, delay * 2);
+            }
+            throw new Error(`خطأ في الاتصال: ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (retries > 0) {
+            await new Promise(res => setTimeout(res, delay));
+            return callGemini(payload, model, retries - 1, delay * 2);
+          }
+          throw err;
+        }
+      }
+
+      // التحكم في تبويبات المختبر الذكي
+      function switchTab(activeKey) {
+        const triggers = {
+          derive: tabDeriveBtn,
+          image: tabImageBtn,
+          quiz: tabQuizBtn,
+          chat: tabChatBtn
+        };
+
+        Object.keys(tabPanels).forEach(key => {
+          if (key === activeKey) {
+            tabPanels[key].classList.remove('hidden');
+            triggers[key].classList.remove('bg-white', 'text-slate-700');
+            triggers[key].classList.add('bg-[#654869]', 'text-white');
+          } else {
+            tabPanels[key].classList.add('hidden');
+            triggers[key].classList.add('bg-white', 'text-slate-700');
+            triggers[key].classList.remove('bg-[#654869]', 'text-white');
+          }
+        });
+      }
+
+      tabDeriveBtn.addEventListener('click', () => switchTab('derive'));
+      tabImageBtn.addEventListener('click', () => switchTab('image'));
+      tabQuizBtn.addEventListener('click', () => switchTab('quiz'));
+      tabChatBtn.addEventListener('click', () => switchTab('chat'));
+
+      // أزرار الصيغ السريعة
+      document.querySelectorAll('.preset-formula-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formulaUserInput.value = btn.getAttribute('data-formula');
+          deriveFormulaBtn.click();
+        });
+      });
+
+      // مختبر تجانس القوانين واستنتاج الأبعاد مع Gemini Structured JSON
+      deriveFormulaBtn.addEventListener('click', async () => {
+        const userFormula = formulaUserInput.value.trim();
+        if (!userFormula) return;
+
+        deriveFormulaBtn.disabled = true;
+        deriveFormulaBtn.classList.add('opacity-75');
+        deriveResultBox.classList.remove('hidden');
+        deriveResultContent.innerHTML = '<div class="text-slate-500 py-3 text-center"><span class="inline-block w-5 h-5 border-2 border-[#654869] border-t-transparent rounded-full animate-spin ml-2 align-middle"></span>يقوم Gemini بتحليل أبعاد الطرفين واختبار شرط تجانس المعادلة فيزيائياً...</div>';
+
+        const prompt = `حلل هذا القانون الفيزيائي لمعادلات الأبعاد: "${userFormula}".
+تحقق من شرط تجانس الأبعاد (Dimensional Homogeneity) للطرفين (LHS و RHS)، استنتج الأبعاد الأساسية لكل رمز، وحدد وحدة القياس في النظام الدولي SI.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                equationName: { type: "STRING" },
+                formula: { type: "STRING" },
+                lhsDimensions: { type: "STRING" },
+                rhsDimensions: { type: "STRING" },
+                isHomogeneous: { type: "BOOLEAN" },
+                explanation: { type: "STRING" },
+                unitSI: { type: "STRING" },
+                components: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      symbol: { type: "STRING" },
+                      name: { type: "STRING" },
+                      dimension: { type: "STRING" }
+                    },
+                    required: ["symbol", "name", "dimension"]
+                  }
+                }
+              },
+              required: ["equationName", "formula", "lhsDimensions", "rhsDimensions", "isHomogeneous", "explanation", "unitSI", "components"]
+            }
+          }
+        };
+
+        try {
+          const resData = await callGemini(payload);
+          const rawJson = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('لم يتم استلام محتوى');
+          const data = JSON.parse(rawJson);
+
+          lastDerivationRawText = `القانون: ${data.equationName}. الطرف الأيسر أبعاده ${data.lhsDimensions}. والطرف الأيمن أبعاده ${data.rhsDimensions}. ${data.isHomogeneous ? 'المعادلة متجانسة وصحيحة فيزيائياً من حيث الأبعاد.' : 'المعادلة غير متجانسة الأبعاد.'} وحدة القياس الدولية هي ${data.unitSI}. ${data.explanation}`;
+
+          const statusBadge = data.isHomogeneous 
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✅ المعادلة متجانسة الأبعاد وممكنة فيزيائياً</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">❌ المعادلة غير متجانسة الأبعاد وغير صحيحة</span>';
+
+          let compHtml = data.components.map(c => `
+            <tr class="border-b border-slate-100 text-xs sm:text-sm">
+              <td class="py-1.5 font-bold font-mono text-[#55365a]">${c.symbol}</td>
+              <td class="py-1.5 text-slate-700">${c.name}</td>
+              <td class="py-1.5 font-mono text-[#50633e] font-bold">${c.dimension}</td>
+            </tr>
+          `).join('');
+
+          deriveResultContent.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-3">
+              <div>
+                <h5 class="font-bold text-base text-[#4c344f]">${data.equationName}</h5>
+                <div class="font-mono text-xs text-slate-500">${data.formula}</div>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div class="bg-purple-50/70 p-3 rounded-xl border border-purple-100">
+                <span class="text-xs text-[#55365a] block font-semibold">أبعاد الطرف الأيسر (LHS):</span>
+                <span class="text-base font-bold font-mono text-[#55365a]">${data.lhsDimensions}</span>
+              </div>
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                <span class="text-xs text-[#50633e] block font-semibold">أبعاد الطرف الأيمن (RHS):</span>
+                <span class="text-base font-bold font-mono text-[#50633e]">${data.rhsDimensions}</span>
+              </div>
+            </div>
+
+            <div class="mb-3 text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong class="text-[#4e3552] block mb-1">التحليل العلمي والتفسير:</strong>
+              ${data.explanation}
+              <div class="mt-2 text-xs font-semibold text-slate-600">
+                🏷️ وحدة القياس في النظام الدولي (SI): <code class="font-mono text-[#654869] font-bold">${data.unitSI}</code>
+              </div>
+            </div>
+
+            <table class="w-full text-right mt-2">
+              <thead>
+                <tr class="text-xs font-bold text-slate-400 border-b border-slate-200">
+                  <th class="py-1">الرمز</th>
+                  <th class="py-1">المسمى الفيزيائي</th>
+                  <th class="py-1">معادلة البعد</th>
+                </tr>
+              </thead>
+              <tbody>${compHtml}</tbody>
+            </table>
+          `;
+        } catch (e) {
+          deriveResultContent.innerHTML = '<div class="text-rose-600 text-xs sm:text-sm">تعذر استنتاج أبعاد هذا القانون حالياً. يرجى التأكد من كتابة صيغة واضحة والمحاولة ثانية.</div>';
+        } finally {
+          deriveFormulaBtn.disabled = false;
+          deriveFormulaBtn.classList.remove('opacity-75');
+        }
+      });
+
+      speakDerivationBtn.addEventListener('click', () => {
+        if (!lastDerivationRawText) return;
+        playGeminiTTS(lastDerivationRawText, speakDerivationBtn, speakDerivationText, "استمع لشرح الاستنتاج بالصوت", "Charon");
+      });
+
+      // توليد رسوم علمية توضيحية لمعادلات الأبعاد عبر Gemini 3.1 Flash Image
+      generateImageBtn.addEventListener('click', async () => {
+        const option = imageDimensionSelect.value;
+        let promptText = "";
+
+        if (option === "Comparison") {
+          promptText = "Create a clear, beautiful scientific educational infographic for high school physics comparing dimensions: 1D Length with a ruler [L], 2D Area of a flat square [L^2], and 3D Volume of a solid transparent cube [L^3]. Clean typography, soft modern colors matching physics education, isometric view with dimension labels [L], [L^2], [L^3].";
+        } else if (option === "Speed") {
+          promptText = "Create a clear minimalist scientific educational diagram illustrating the physics formula of speed [L/T]. Show distance traversed [L] over time elapsed [T] with a sleek streamlined moving particle or vehicle, stopwatch icon, and dimensional formula [L/T] labeled legibly.";
+        } else if (option === "Volume") {
+          promptText = "High school physics diagram displaying a translucent 3D geometric cube labeled with dimensions length L, width L, height L, showing how Volume equals length cubed [L^3]. Crisp scientific diagram style with clear arrows and formula badge.";
+        } else {
+          promptText = "High school physics diagram displaying a 2D square grid surface on graph paper, showing length L times width L giving area [L^2]. Clear, legible scientific diagram style with labels.";
+        }
+
+        imageGenContainer.classList.remove('hidden');
+        imageLoadingState.classList.remove('hidden');
+        imageDisplayBox.classList.add('hidden');
+        generateImageBtn.disabled = true;
+        generateImageBtn.classList.add('opacity-75');
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [{ text: promptText }]
+          }],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            imageConfig: { aspectRatio: "16:9" }
+          }
+        };
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('فشل توليد الصورة');
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (part && part.inlineData?.data) {
+            const imgDataUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            aiGeneratedImg.src = imgDataUrl;
+            imageCaption.textContent = `مخطط علمي توضيحي أُنشئ بواسطة Gemini 3.1 Flash Image • يوضح هندسة الأبعاد الفيزيائية`;
+            imageLoadingState.classList.add('hidden');
+            imageDisplayBox.classList.remove('hidden');
+          } else {
+            throw new Error('لم يتم إرجاع بيانات صورة صالحة');
+          }
+        } catch (e) {
+          imageLoadingState.innerHTML = '<span class="text-rose-600 text-xs">تعذر إنشاء اللوحة بالذكاء الاصطناعي الآن. يرجى المحاولة بعد قليل.</span>';
+        } finally {
+          generateImageBtn.disabled = false;
+          generateImageBtn.classList.remove('opacity-75');
+        }
+      });
+
+      // توليد اختبار تفاعلي سريع عبر Gemini مع تقييم الإجابات
+      generateQuizBtn.addEventListener('click', async () => {
+        generateQuizBtn.disabled = true;
+        generateQuizBtn.classList.add('opacity-75');
+        quizPlaceholder.classList.add('hidden');
+        quizScoreBox.classList.add('hidden');
+        quizQuestionsList.classList.add('hidden');
+        quizLoading.classList.remove('hidden');
+
+        const prompt = "ولّد 3 أسئلة اختيار من متعدد فيزيائية ممتعة وتحديّة حول معادلات الأبعاد وتصنيف الكميات إلى أساسية ومشتقة لطلاب الصف الأول الثانوي. لكل سؤال 4 خيارات، وحدد مؤشر الخيار الصحيح (من 0 إلى 3)، وقدم تعليلاً علمياً مبسطاً.";
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  questionText: { type: "STRING" },
+                  options: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  },
+                  correctIndex: { type: "INTEGER" },
+                  explanation: { type: "STRING" }
+                },
+                required: ["questionText", "options", "correctIndex", "explanation"]
+              }
+            }
+          }
+        };
+
+        try {
+          const res = await callGemini(payload);
+          const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const questions = JSON.parse(raw);
+
+          quizQuestionsList.innerHTML = '';
+          let answersState = Array(questions.length).fill(null);
+
+          questions.forEach((q, qIdx) => {
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-xl border border-slate-200 bg-white shadow-xs';
+            
+            let optionsHtml = q.options.map((opt, optIdx) => `
+              <button type="button" data-q="${qIdx}" data-opt="${optIdx}" class="quiz-opt-btn w-full text-right p-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm hover:bg-purple-50 hover:border-purple-300 transition flex items-center justify-between">
+                <span>${opt}</span>
+                <span class="opt-indicator w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]"></span>
+              </button>
+            `).join('');
+
+            card.innerHTML = `
+              <div class="font-bold text-sm text-[#4c344f] mb-2 flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full bg-[#654869] text-white text-xs flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+                <span>${q.questionText}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">${optionsHtml}</div>
+              <div id="quiz-expl-${qIdx}" class="hidden p-2.5 rounded-lg text-xs leading-relaxed mt-2"></div>
+            `;
+            quizQuestionsList.appendChild(card);
+          });
+
+          // تفعيل النقر على خيارات الإجابة
+          quizQuestionsList.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const qIdx = parseInt(btn.getAttribute('data-q'), 10);
+              const optIdx = parseInt(btn.getAttribute('data-opt'), 10);
+              const qData = questions[qIdx];
+              const explBox = document.getElementById(`quiz-expl-${qIdx}`);
+              const allQButtons = quizQuestionsList.querySelectorAll(`.quiz-opt-btn[data-q="${qIdx}"]`);
+
+              allQButtons.forEach(b => b.disabled = true);
+
+              if (optIdx === qData.correctIndex) {
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900', 'font-bold');
+                explBox.className = 'p-2.5 rounded-lg text-xs leading-relaxed mt-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                explBox.innerHTML = `🎉 <strong>إجابة صحيحة!</strong> ${qData.explanation}`;
+                answersState[qIdx] = true;
+              } else {
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                const correctBtn = quizQuestionsList.querySelector(`.quiz-opt-btn[data-q="${qIdx}"][data-opt="${qData.correctIndex}"]`);
+                if (correctBtn) {
+                  correctBtn.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-800', 'font-bold');
+                }
+                explBox.className = 'p-2.5 rounded-lg text-xs leading-relaxed mt-2 bg-rose-50 border border-rose-200 text-rose-800';
+                explBox.innerHTML = `⚠️ <strong>إجابة غير دقيقة.</strong> ${qData.explanation}`;
+                answersState[qIdx] = false;
+              }
+              explBox.classList.remove('hidden');
+
+              // فحص اكتمال الاختبار وحساب النتيجة
+              const answeredCount = answersState.filter(a => a !== null).length;
+              if (answeredCount === questions.length) {
+                const score = answersState.filter(a => a === true).length;
+                quizScoreBox.classList.remove('hidden');
+                quizScoreBox.innerHTML = `🏆 نتيجتك النهائية في التحدي: <strong>${score} من ${questions.length}</strong>! ${score === questions.length ? 'ممتاز، فهمك لمعادلات الأبعاد مكتمل وبارع!' : 'عمل رائع، واصل التدريب والاستكشاف في المختبر الذكي.'}`;
+                if (score === questions.length && typeof confetti === 'function') {
+                  confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+                }
+              }
+            });
+          });
+
+          quizLoading.classList.add('hidden');
+          quizQuestionsList.classList.remove('hidden');
+        } catch (e) {
+          quizLoading.classList.add('hidden');
+          quizPlaceholder.classList.remove('hidden');
+          quizPlaceholder.textContent = 'تعذر إنشاء الاختبار حالياً، يرجى المحاولة بعد قليل.';
+        } finally {
+          generateQuizBtn.disabled = false;
+          generateQuizBtn.classList.remove('opacity-75');
+        }
+      });
+
+      // ربط أزرار TTS للنطق الصوتي لتقييم المعلم والشرح النموذجي
+      speakEvalBtn.addEventListener('click', () => {
+        const text = lastEvaluationRawText || aiEvalContent.textContent;
+        playGeminiTTS(text, speakEvalBtn, speakEvalText, "استمع صوتياً (Gemini TTS)", "Kore");
+      });
+
+      speakModelBtn.addEventListener('click', () => {
+        const modelText = "المعيار العلمي المعتمد للتصنيف: تُصنف الكميات الفيزيائية حسب طبيعتها إلى كميات أساسية لا تُعرف بدلالة غيرها مثل الكتلة والطول والزمن، وكميات مشتقة تُشتق من الكميات الأساسية مثل المساحة والحجم والسرعة.";
+        playGeminiTTS(modelText, speakModelBtn, speakModelText, "نطق الشرح النموذجي", "Puck");
+      });
+
+      // تحديث عداد العناصر المتبقية في المنطقة العلوية
+      function updateCounter() {
+        const remaining = sourcePool.querySelectorAll('.pill-item').length;
+        remainingCounter.textContent = remaining;
+      }
+
+      // تفعيل أحداث السحب والنقر على أي فقاعة كمية
+      function attachPillListeners(pill) {
+        pill.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', pill.getAttribute('data-id'));
+          pill.classList.add('dragging');
+        });
+
+        pill.addEventListener('dragend', () => {
+          pill.classList.remove('dragging');
+        });
+
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (selectedPill === pill) {
+            pill.classList.remove('selected');
+            selectedPill = null;
+          } else {
+            if (selectedPill) selectedPill.classList.remove('selected');
+            selectedPill = pill;
+            pill.classList.add('selected');
+          }
+        });
+      }
+
+      pills.forEach(pill => attachPillListeners(pill));
+
+      // إعداد مناطق الإسقاط
+      dropzones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('drag-over');
+        });
+
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          const pillId = e.dataTransfer.getData('text/plain');
+          const pill = document.querySelector(`.pill-item[data-id="${pillId}"]`);
+          if (pill) {
+            movePillToZone(pill, zone);
+          }
+        });
+
+        // دعم النقل بالنقر للمنطقة
+        zone.addEventListener('click', () => {
+          if (selectedPill) {
+            movePillToZone(selectedPill, zone);
+            selectedPill.classList.remove('selected');
+            selectedPill = null;
+          }
+        });
+      });
+
+      // نقل العنصر إلى الحاوية المناسبة
+      function movePillToZone(pill, zone) {
+        let container = zone.querySelector('.items-container') || zone;
+        container.appendChild(pill);
+        updateCounter();
+        clearStatus();
+      }
+
+      function clearStatus() {
+        statusMsg.textContent = '';
+        statusMsg.className = 'text-sm font-bold transition-all';
+        document.querySelectorAll('.group-label').forEach(el => el.classList.add('hidden'));
+      }
+
+      checkBtn.addEventListener('click', () => {
+        const zone1Items = Array.from(document.querySelectorAll('#dropzone-1 .pill-item'));
+        const zone2Items = Array.from(document.querySelectorAll('#dropzone-2 .pill-item'));
+        const allItems = Array.from(document.querySelectorAll('.pill-item'));
+        const totalPlaced = zone1Items.length + zone2Items.length;
+
+        if (totalPlaced < allItems.length) {
+          statusMsg.textContent = `يرجى تصنيف جميع الكميات أولاً (المتبقي: ${allItems.length - totalPlaced})`;
+          statusMsg.className = 'text-sm font-bold text-amber-600 animate-pulse';
+          return;
+        }
+
+        const typesGroup1 = zone1Items.map(el => el.getAttribute('data-type'));
+        const typesGroup2 = zone2Items.map(el => el.getAttribute('data-type'));
+
+        const allGroup1Fundamental = typesGroup1.every(t => t === 'fundamental');
+        const allGroup2Derived = typesGroup2.every(t => t === 'derived');
+
+        const allGroup1Derived = typesGroup1.every(t => t === 'derived');
+        const allGroup2Fundamental = typesGroup2.every(t => t === 'fundamental');
+
+        const isSuccess = (allGroup1Fundamental && allGroup2Derived) || (allGroup1Derived && allGroup2Fundamental);
+
+        if (isSuccess) {
+          statusMsg.innerHTML = '🎉 أحسنت صنعاً! تصنيف علمي دقيق وصحيح ١٠٠٪.';
+          statusMsg.className = 'text-sm font-bold text-emerald-600';
+          
+          const label1 = document.querySelector('#dropzone-1 .group-label');
+          const label2 = document.querySelector('#dropzone-2 .group-label');
+          
+          if (allGroup1Fundamental) {
+            label1.textContent = 'مجموعة الكميات الأساسية';
+            label2.textContent = 'مجموعة الكميات المشتقة';
+          } else {
+            label1.textContent = 'مجموعة الكميات المشتقة';
+            label2.textContent = 'مجموعة الكميات الأساسية';
+          }
+          label1.classList.remove('hidden');
+          label2.classList.remove('hidden');
+
+          if (typeof confetti === 'function') {
+            confetti({
+              particleCount: 80,
+              spread: 70,
+              origin: { y: 0.6 }
+            });
+          }
+        } else {
+          statusMsg.textContent = 'حاول مجدداً: راجع العلاقة بين الأبعاد الأساسية المنفردة (مثل M و L و T) والأبعاد المشتقة بقوى أو عمليات رياضية.';
+          statusMsg.className = 'text-sm font-bold text-rose-600';
+        }
+      });
+
+      // تقييم إجابة الطالب بواسطة الذكاء الاصطناعي (Gemini)
+      aiEvalBtn.addEventListener('click', async () => {
+        const studentText = criterionInput.value.trim();
+        if (!studentText) {
+          aiEvalResult.classList.remove('hidden');
+          aiEvalContent.innerHTML = '<span class="text-amber-700 font-semibold">⚠️ يرجى كتابة إجابتك أو معيارك في الحقل أعلاه أولاً ليتمكن الذكاء الاصطناعي من تقييمها.</span>';
+          return;
+        }
+
+        aiEvalBtn.disabled = true;
+        aiEvalBtn.classList.add('opacity-75');
+        aiEvalResult.classList.remove('hidden');
+        aiEvalContent.innerHTML = '<span class="text-slate-500 animate-pulse">⏳ جارٍ تحليل إجابتك وصياغة الملاحظات التعليمية بواسطة Gemini...</span>';
+
+        const prompt = `أنت معلم فيزياء متميز للصف الأول الثانوي في الوطن العربي. 
+النشاط يتناول تصنيف معادلات الأبعاد [M], [L], [T], [L^2], [L^3], [L/T] إلى مجموعتين (كميات أساسية وكميات مشتقة).
+قام الطالب بالإجابة على سؤال: "ما المعيار الذي اعتمدت عليه في التصنيف؟"
+إجابة الطالب هي: "${studentText}"
+
+المطلوب:
+1. تقييم دقة إجابة الطالب (ممتاز / جيد جداً / بحاجة إلى توضيح أكثر).
+2. تعليق مشجع وتوضيح المفاهيم الفيزيائية الصحيحة بلغة عربية فصحى مبسطة وودودة في فقرة قصيرة لا تتجاوز 4 أسطر.`;
+
+        try {
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: "أنت معلم فيزياء تشجيعي ودقيق علمياً." }] }
+          };
+          const data = await callGemini(payload);
+          const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (responseText) {
+            lastEvaluationRawText = responseText;
+            aiEvalContent.innerHTML = responseText.replace(/\n/g, '<br>');
+          } else {
+            aiEvalContent.textContent = 'تعذر الحصول على التقييم حالياً، يرجى المحاولة بعد لحظات.';
+          }
+        } catch (error) {
+          aiEvalContent.textContent = 'حدث عارض أثناء الاتصال بالمعلم الذكي. يرجى إعادة المحاولة.';
+        } finally {
+          aiEvalBtn.disabled = false;
+          aiEvalBtn.classList.remove('opacity-75');
+        }
+      });
+
+      // توليد كميات وتحديات إضافية عبر Gemini بصيغة JSON منظمة
+      aiGenBtn.addEventListener('click', async () => {
+        aiGenBtn.disabled = true;
+        aiGenBtn.classList.add('opacity-75');
+        aiGenStatus.classList.remove('hidden');
+        aiGenStatus.textContent = '⏳ يستشير الذكاء الاصطناعي معجم الفيزياء لتوليد كميات فيزيائية جديدة لتحديك...';
+
+        const prompt = "ولّد 3 كميات فيزيائية جديدة ومختلفة عن [M], [L], [T], [L^2], [L^3], [L/T]. يمكن أن تشمل كميات أساسية أخرى من النظام الدولي (مثل شدة التيار [I] أو درجة الحرارة [θ])، أو كميات مشتقة شائعة مثل السرعة والتسارع [L/T^2] أو القوة [M.L/T^2] أو الكثافة [M/L^3]. أرجع كائن JSON مطابق للمخطط المطلوب فقط.";
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  id: { type: "STRING" },
+                  displayText: { type: "STRING" },
+                  quantityName: { type: "STRING" },
+                  type: { type: "STRING", enum: ["fundamental", "derived"] }
+                },
+                required: ["id", "displayText", "quantityName", "type"]
+              }
+            }
+          }
+        };
+
+        try {
+          const data = await callGemini(payload);
+          const textJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (textJson) {
+            const newItems = JSON.parse(textJson);
+            newItems.forEach((item, index) => {
+              const pill = document.createElement('div');
+              pill.setAttribute('draggable', 'true');
+              pill.setAttribute('data-id', `ai-${Date.now()}-${index}`);
+              pill.setAttribute('data-type', item.type);
+              pill.className = 'pill-item cursor-grab active:cursor-grabbing w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#f3ecf5] border-2 border-[#79547f] flex flex-col items-center justify-center shadow-md select-none group relative';
+              pill.title = item.quantityName;
+              pill.innerHTML = `
+                <span class="formula-font text-base sm:text-lg font-bold text-[#513556] tracking-wide group-hover:scale-110 transition-transform px-1 text-center">
+                  [ ${item.displayText} ]
+                </span>
+                <span class="text-[9px] text-slate-500 truncate max-w-[55px] font-sans">${item.quantityName}</span>
+              `;
+              attachPillListeners(pill);
+              sourcePool.appendChild(pill);
+            });
+            aiGenStatus.textContent = `✅ تم إضافة ${newItems.length} كميات وتحديات جديدة بنجاح إلى حوض الكميات! قم بتصنيفها الآن.`;
+            updateCounter();
+          }
+        } catch (err) {
+          aiGenStatus.textContent = 'تعذر توليد كميات إضافية الآن. تفقد اتصال الإنترنت وحاول مجدداً.';
+        } finally {
+          aiGenBtn.disabled = false;
+          aiGenBtn.classList.remove('opacity-75');
+        }
+      });
+
+      // إجابة أسئلة الطالب الفيزيائية بواسطة المعلم الذكي
+      aiAskBtn.addEventListener('click', async () => {
+        const q = aiQuestionInput.value.trim();
+        if (!q) return;
+
+        aiAskBtn.disabled = true;
+        aiAskBtn.classList.add('opacity-75');
+        aiChatReply.classList.remove('hidden');
+        aiChatReply.innerHTML = '<span class="text-slate-500 animate-pulse">⏳ يفكر المعلم الفيزيائي في سؤالك...</span>';
+
+        const payload = {
+          contents: [{ parts: [{ text: `أنت معلم فيزياء يشرح للطالب بأسلوب مبسط ومحفز. أجب عن سؤال الطالب التالي حول معادلات الأبعاد وتصنيف الكميات: "${q}". أجب باللغة العربية في سطرين إلى 4 أسطر بوضوح شديد ودقة علمية.` }] }]
+        };
+
+        try {
+          const data = await callGemini(payload);
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            aiChatReply.innerHTML = `<strong class="text-[#513556] block mb-1">إجابة المعلم الذكي:</strong>` + reply.replace(/\n/g, '<br>');
+          } else {
+            aiChatReply.textContent = 'عذراً، لم أستطع الإجابة حالياً.';
+          }
+        } catch (e) {
+          aiChatReply.textContent = 'حدث خطأ أثناء الحصول على الإجابة.';
+        } finally {
+          aiAskBtn.disabled = false;
+          aiAskBtn.classList.remove('opacity-75');
+        }
+      });
+
+      // زر إعادة التعيين
+      resetBtn.addEventListener('click', () => {
+        pills.forEach(pill => {
+          sourcePool.appendChild(pill);
+          pill.classList.remove('selected');
+        });
+        if (selectedPill) selectedPill = null;
+        updateCounter();
+        clearStatus();
+      });
+
+      // زر إظهار التفسير العلمي النموذجي
+      revealBtn.addEventListener('click', () => {
+        criterionAnswer.classList.toggle('hidden');
+      });
+
+      updateCounter();
+    });
+  </script>
+</body>
+</html>

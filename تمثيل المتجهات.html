@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تمثيل الكميات المتجهة حسابياً</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Amiri & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --book-purple: #78536f;
+      --book-purple-dark: #58334f;
+      --book-purple-light: #f5f0f4;
+      --book-purple-border: #b89eb3;
+      --book-purple-tint: #cfbccb;
+      --book-purple-cell: #eee4ec;
+      --book-green: #687968;
+    }
+
+    body {
+      font-family: 'Amiri', 'Tajawal', serif;
+      background-color: #d1d5db;
+      background-image: 
+        linear-gradient(rgba(100, 116, 139, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 116, 139, 0.12) 1px, transparent 1px),
+        linear-gradient(rgba(100, 116, 139, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 116, 139, 0.25) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      color: #222222;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .font-cairo {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .font-math {
+      font-family: 'Amiri', 'Times New Roman', serif;
+      font-style: italic;
+    }
+
+    /* Arrow vector decoration over symbols */
+    .vec-sym {
+      position: relative;
+      display: inline-block;
+      padding-top: 4px;
+      font-style: italic;
+    }
+    .vec-sym::after {
+      content: '→';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) scaleX(1.1);
+      font-size: 13px;
+      font-style: normal;
+      color: currentColor;
+    }
+
+    /* Graph paper texture for the car cards */
+    .graph-paper-box {
+      background-color: #ffffff;
+      background-image: 
+        linear-gradient(rgba(99, 133, 178, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 133, 178, 0.14) 1px, transparent 1px),
+        linear-gradient(rgba(71, 104, 150, 0.28) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(71, 104, 150, 0.28) 1px, transparent 1px);
+      background-size: 8px 8px, 8px 8px, 40px 40px, 40px 40px;
+    }
+
+    /* Interactive vector handles */
+    .drag-handle {
+      cursor: grab;
+      touch-action: none;
+      transition: r 0.15s ease, filter 0.15s ease;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .drag-handle:hover {
+      filter: drop-shadow(0 0 6px rgba(0,0,0,0.3));
+    }
+
+    /* Interactive highlights */
+    .interactive-card {
+      transition: all 0.25s ease;
+    }
+
+    .table-cell-hover {
+      transition: background-color 0.2s, transform 0.15s;
+    }
+    .table-cell-hover:hover {
+      background-color: #e6d3e3 !important;
+    }
+
+    /* Print preview fidelity */
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .page-container { box-shadow: none !important; margin: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+
+<body class="p-2 sm:p-6 md:p-10 flex flex-col items-center justify-start min-h-screen">
+
+  <!-- Interactive top control bar -->
+  <div class="no-print w-full max-w-[850px] mb-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white/95 backdrop-blur shadow-md rounded-xl border border-purple-200">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-[#78536f] animate-pulse"></span>
+      <span class="font-cairo text-sm font-bold text-gray-700">وضع التفاعل الحر: اسحب رأس السهم لتعديل المتجه والزاوية</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="resetVectors()" class="text-xs sm:text-sm font-cairo px-3 py-1.5 rounded-lg bg-[#78536f] text-white hover:bg-[#5f3c57] transition shadow">
+        إعادة تعيين القيم الأصلية ↺
+      </button>
+      <button onclick="toggleProtractor()" class="text-xs sm:text-sm font-cairo px-3 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 transition shadow">
+        منقلة الزوايا المرجعية 📐
+      </button>
+      <button onclick="toggleAiDrawer()" class="text-xs sm:text-sm font-cairo px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-700 to-indigo-800 text-white hover:from-purple-800 hover:to-indigo-900 transition shadow flex items-center gap-1.5">
+        <span>✨ مساعد الفيزياء الذكي (Gemini AI)</span>
+      </button>
+      <button onclick="window.print()" class="text-xs sm:text-sm font-cairo px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 transition">
+        طباعة 🖨️
+      </button>
+    </div>
+  </div>
+
+  <div id="textbook-page" class="page-container relative w-full max-w-[850px] bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden min-h-[1140px] p-6 sm:p-12 text-[#242424]">
+
+    <!-- Top-Right Artistic Ribbon Curved Waves (Exactly matching original textbook page) -->
+    <div class="absolute top-0 right-0 w-[420px] h-[130px] pointer-events-none overflow-hidden z-0">
+      <svg class="w-full h-full" viewBox="0 0 420 130" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Light pink back wave -->
+        <path d="M420 0H0C85 28 205 75 420 22V0Z" fill="#dec4cf" opacity="0.9" />
+        <!-- Main mauve purple wave -->
+        <path d="M420 0H70C165 42 270 95 420 48V0Z" fill="#9e6d8a" />
+        <!-- Darker purple band -->
+        <path d="M420 15C335 52 230 65 140 38C225 80 325 98 420 62V15Z" fill="#78536f" />
+        <!-- Deep olive green accent wave -->
+        <path d="M420 45C345 82 265 92 200 68C275 105 350 115 420 85V45Z" fill="#5f6d58" />
+        <path d="M420 68C360 102 300 110 245 92C305 120 365 124 420 105V68Z" fill="#75826e" />
+      </svg>
+    </div>
+
+    <!-- Top Left Header Info -->
+    <div class="relative z-10 flex flex-col items-start mb-6 text-gray-700">
+      <div class="text-lg font-bold font-cairo tracking-wide text-gray-800">[ 1-3 ]</div>
+      <div class="text-base text-gray-700 font-semibold font-cairo mt-0.5">الدرس الأول: المُتجهات</div>
+      <div class="inline-flex items-center gap-1.5 text-xs font-cairo font-bold text-[#58334f] bg-[#f5edf3] border border-[#d6c2d1] px-2.5 py-1 rounded-lg mt-2 shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#78536f]"></span>
+        <span>إعداد معلم الفيزياء: أ. محمد السيد عبد الله</span>
+      </div>
+    </div>
+
+    <div class="relative z-10 mt-6 mb-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-[#78536f] mb-3">
+        ثانيًا: تمثيل الكميات المتجهة حسابيًا
+      </h2>
+      <p class="text-base sm:text-lg leading-relaxed text-gray-800 text-justify">
+        يمثل المتجه حسابيًا بزوج مرتب مكوّن من مقدار المتجه واتجاهه، ويكتب على الصورة التالية :
+      </p>
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center my-6">
+      <div class="w-full max-w-[530px] border-2 border-[#a38a9d] rounded-sm overflow-hidden shadow-sm bg-white">
+        <div class="grid grid-cols-12">
+          <!-- Right side: Vector formula container -->
+          <div class="col-span-5 bg-[#d9c7d4] border-l-2 border-[#a38a9d] p-3.5 flex items-center justify-center">
+            <span class="text-xl sm:text-2xl font-math font-bold tracking-wider text-[#241f23]">
+              <span class="vec-sym">V</span> = ( V , θ )
+            </span>
+          </div>
+
+          <!-- Left side: Parameter description rows -->
+          <div class="col-span-7 flex flex-col justify-center divide-y-2 divide-[#a38a9d]">
+            <div class="px-4 py-2.5 text-base sm:text-lg text-gray-900 flex items-center gap-2">
+              <span class="font-math font-bold text-lg">V</span>
+              <span>: مقدار المتجه ووحدة قياسه.</span>
+            </div>
+            <div class="px-4 py-2.5 text-base sm:text-lg text-gray-900 flex items-center gap-2">
+              <span class="font-math font-bold text-lg">θ</span>
+              <span>: الزاوية بين المتجه ومحور الإسناد.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="mt-2 text-base text-gray-800 font-medium">الجدول (۱)</span>
+    </div>
+
+    <div class="relative z-10 mt-6">
+      <!-- Section header -->
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-lg sm:text-xl font-bold text-gray-900">
+          مثــــــــــال (١) :
+        </span>
+      </div>
+
+      <!-- Main Example Rounded Purple-tinted Box -->
+      <div class="interactive-card bg-[#f4eef2] border border-[#d6c7d2] rounded-2xl p-4 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+        
+        <!-- Problem Statement -->
+        <div class="text-base sm:text-lg text-gray-900 leading-relaxed mb-4 space-y-1">
+          <p>الشكل التالي يمثل حركة سيارتين بسرعة متجهة بيانيًا.</p>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <p>
+              بمقياس رسم <span class="font-math font-semibold inline-block mx-1">1m/s : 1cm</span> ، مثل متجهات السرعة حسابيًا بوحدة <span class="font-math font-semibold">m/s</span>
+            </p>
+            <span class="text-xs font-cairo font-bold bg-[#78536f]/15 text-[#58334f] px-2.5 py-1 rounded-md border border-[#78536f]/30">
+              ✋ يمكنك سحب رأس المتجه بحرية وتجربة زوايا وأطوال جديدة!
+            </span>
+          </div>
+        </div>
+
+        <div class="relative grid grid-cols-1 md:grid-cols-2 gap-6 my-4 py-3 bg-white/70 rounded-xl p-3 border border-purple-100">
+          
+          <!-- Car 2 (Left in layout): Red/Coral Car with dynamic vector v2 -->
+          <div id="vector-box-v2" class="group relative flex flex-col items-center justify-center p-2 rounded-lg transition-all duration-200 hover:bg-purple-50/50">
+            <div class="flex items-center justify-between w-full px-2 mb-1">
+              <span class="text-xs font-cairo font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">السيارة الثانية (<span class="vec-sym">v</span><sub>2</sub>)</span>
+              <span id="live-badge-v2" class="text-xs font-cairo font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">θ = 210° | r = 3.0cm</span>
+            </div>
+            
+            <div class="graph-paper-box relative w-full max-w-[290px] h-[240px] rounded-xl border border-slate-300 shadow-inner overflow-hidden">
+              <svg id="svg-car2" class="w-full h-full select-none" viewBox="0 0 300 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Grid coordinates lines -->
+                <defs>
+                  <!-- Arrow Markers -->
+                  <marker id="arrow-axis" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2d3748"/>
+                  </marker>
+                  <marker id="arrow-v2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1b5e20"/>
+                  </marker>
+                </defs>
+
+                <!-- Coordinate Axes -->
+                <!-- x-axis -->
+                <line x1="15" y1="120" x2="285" y2="120" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-axis)" marker-start="url(#arrow-axis)"/>
+                <text x="285" y="115" font-family="Amiri" font-style="italic" font-weight="bold" font-size="16" fill="#1e293b">x</text>
+                
+                <!-- y-axis -->
+                <line x1="150" y1="225" x2="150" y2="15" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-axis)" marker-start="url(#arrow-axis)"/>
+                <text x="156" y="20" font-family="Amiri" font-style="italic" font-weight="bold" font-size="16" fill="#1e293b">y</text>
+
+                <!-- Car 2 Illustration (Red/Coral Sedan facing left) -->
+                <g id="car2-body" opacity="0.88" transform="translate(150, 120)">
+                  <!-- Main body base -->
+                  <path d="M -90,-2 Q -75,-25 -40,-25 L 35,-25 Q 75,-25 90,-2 L 95,8 Q 95,14 85,14 L -85,14 Q -95,14 -95,8 Z" fill="#cf7a7a" stroke="#a35353" stroke-width="1.5"/>
+                  <!-- Cabin / Roof -->
+                  <path d="M -50,-24 L -30,-48 Q -25,-52 10,-52 L 25,-52 Q 45,-52 58,-24 Z" fill="#d99393" stroke="#a35353" stroke-width="1.5"/>
+                  <!-- Windows -->
+                  <path d="M -44,-24 L -27,-45 L -2,-45 L -2,-24 Z" fill="#f0f7fa" stroke="#a35353" stroke-width="1.2"/>
+                  <path d="M 3,-24 L 3,-45 L 24,-45 Q 40,-45 52,-24 Z" fill="#f0f7fa" stroke="#a35353" stroke-width="1.2"/>
+                  <line x1="1" y1="-50" x2="1" y2="-24" stroke="#a35353" stroke-width="1.5"/>
+                  <!-- Headlight / taillight -->
+                  <rect x="-93" y="-6" width="6" height="10" rx="2" fill="#fff7b2"/>
+                  <rect x="88" y="-6" width="5" height="10" rx="2" fill="#d94b4b"/>
+                  <!-- Wheels -->
+                  <circle cx="-50" cy="14" r="15" fill="#9ca3af" stroke="#4b5563" stroke-width="3"/>
+                  <circle cx="-50" cy="14" r="6" fill="#ffffff"/>
+                  <circle cx="50" cy="14" r="15" fill="#9ca3af" stroke="#4b5563" stroke-width="3"/>
+                  <circle cx="50" cy="14" r="6" fill="#ffffff"/>
+                </g>
+
+                <!-- Dynamic Vector v2 Elements -->
+                <g id="v2-dynamic-group">
+                  <!-- Angle Arc -->
+                  <path id="v2-arc" d="" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round"/>
+                  <text id="v2-arc-label" x="0" y="0" font-family="Cairo" font-weight="bold" font-size="13" fill="#1f2937">30°</text>
+
+                  <!-- Dynamic Vector Line -->
+                  <line id="v2-line" x1="150" y1="120" x2="63.4" y2="170" stroke="#2e7d32" stroke-width="3.5" marker-end="url(#arrow-v2)"/>
+                  
+                  <!-- Vector label v2 -->
+                  <text id="v2-label" x="35" y="175" font-family="Amiri" font-style="italic" font-weight="bold" font-size="18" fill="#1e4620">
+                    <tspan>v</tspan><tspan dy="3" font-size="13">2</tspan>
+                  </text>
+                  <!-- Vector arrow icon over label -->
+                  <path id="v2-label-arrow" d="M 35 158 L 47 158 M 44 155 L 47 158 L 44 161" stroke="#1e4620" stroke-width="1.5" fill="none"/>
+
+                  <!-- Interactive Draggable Handle (Target ring) -->
+                  <circle id="v2-handle" class="drag-handle" cx="63.4" cy="170" r="12" fill="#2e7d32" fill-opacity="0.25" stroke="#1b5e20" stroke-width="2.5"/>
+                  <circle cx="150" cy="120" r="4" fill="#1b5e20"/>
+                </g>
+              </svg>
+            </div>
+            <div id="hint-v2" class="text-xs text-stone-600 mt-1 font-cairo">
+              طول المتجه: <strong id="hint-v2-len">3cm</strong> | الزاوية: <strong id="hint-v2-ang">180° + 30° = 210°</strong>
+            </div>
+          </div>
+
+          <!-- Car 1 (Right in layout): Olive/Greenish Sedan with dynamic vector v1 -->
+          <div id="vector-box-v1" class="group relative flex flex-col items-center justify-center p-2 rounded-lg transition-all duration-200 hover:bg-purple-50/50">
+            <div class="flex items-center justify-between w-full px-2 mb-1">
+              <span class="text-xs font-cairo font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">السيارة الأولى (<span class="vec-sym">v</span><sub>1</sub>)</span>
+              <span id="live-badge-v1" class="text-xs font-cairo font-semibold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">θ = 150° | r = 2.0cm</span>
+            </div>
+            
+            <div class="graph-paper-box relative w-full max-w-[290px] h-[240px] rounded-xl border border-slate-300 shadow-inner overflow-hidden">
+              <svg id="svg-car1" class="w-full h-full select-none" viewBox="0 0 300 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrow-v1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#dc2626"/>
+                  </marker>
+                </defs>
+
+                <!-- Coordinate Axes -->
+                <line x1="15" y1="120" x2="285" y2="120" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-axis)" marker-start="url(#arrow-axis)"/>
+                <text x="285" y="115" font-family="Amiri" font-style="italic" font-weight="bold" font-size="16" fill="#1e293b">x</text>
+
+                <line x1="150" y1="225" x2="150" y2="15" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-axis)" marker-start="url(#arrow-axis)"/>
+                <text x="156" y="20" font-family="Amiri" font-style="italic" font-weight="bold" font-size="16" fill="#1e293b">y</text>
+
+                <!-- Car 1 Illustration (Sage/Olive Green Sedan facing left) -->
+                <g id="car1-body" opacity="0.88" transform="translate(150, 120)">
+                  <path d="M -90,-2 Q -75,-25 -40,-25 L 35,-25 Q 75,-25 90,-2 L 95,8 Q 95,14 85,14 L -85,14 Q -95,14 -95,8 Z" fill="#88a388" stroke="#5f775f" stroke-width="1.5"/>
+                  <path d="M -50,-24 L -30,-48 Q -25,-52 10,-52 L 25,-52 Q 45,-52 58,-24 Z" fill="#a4bca4" stroke="#5f775f" stroke-width="1.5"/>
+                  <path d="M -44,-24 L -27,-45 L -2,-45 L -2,-24 Z" fill="#eef7f2" stroke="#5f775f" stroke-width="1.2"/>
+                  <path d="M 3,-24 L 3,-45 L 24,-45 Q 40,-45 52,-24 Z" fill="#eef7f2" stroke="#5f775f" stroke-width="1.2"/>
+                  <line x1="1" y1="-50" x2="1" y2="-24" stroke="#5f775f" stroke-width="1.5"/>
+                  <rect x="-93" y="-6" width="6" height="10" rx="2" fill="#fff7b2"/>
+                  <rect x="88" y="-6" width="5" height="10" rx="2" fill="#d94b4b"/>
+                  <circle cx="-50" cy="14" r="15" fill="#9ca3af" stroke="#4b5563" stroke-width="3"/>
+                  <circle cx="-50" cy="14" r="6" fill="#ffffff"/>
+                  <circle cx="50" cy="14" r="15" fill="#9ca3af" stroke="#4b5563" stroke-width="3"/>
+                  <circle cx="50" cy="14" r="6" fill="#ffffff"/>
+                </g>
+
+                <!-- Dynamic Vector v1 Elements -->
+                <g id="v1-dynamic-group">
+                  <!-- Arc from +y axis -->
+                  <path id="v1-arc" d="" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                  <text id="v1-arc-label" x="0" y="0" font-family="Cairo" font-weight="bold" font-size="13" fill="#1f2937">60°</text>
+
+                  <!-- The Vector Line -->
+                  <line id="v1-line" x1="150" y1="120" x2="89.4" y2="85" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arrow-v1)"/>
+
+                  <!-- Vector label v1 -->
+                  <text id="v1-label" x="70" y="72" font-family="Amiri" font-style="italic" font-weight="bold" font-size="18" fill="#991b1b">
+                    <tspan>v</tspan><tspan dy="3" font-size="13">1</tspan>
+                  </text>
+                  <!-- Vector arrow icon over label -->
+                  <path id="v1-label-arrow" d="M 70 56 L 82 56 M 79 53 L 82 56 L 79 59" stroke="#991b1b" stroke-width="1.5" fill="none"/>
+
+                  <!-- Interactive Draggable Handle (Target ring) -->
+                  <circle id="v1-handle" class="drag-handle" cx="89.4" cy="85" r="12" fill="#dc2626" fill-opacity="0.25" stroke="#b91c1c" stroke-width="2.5"/>
+                  <circle cx="150" cy="120" r="4" fill="#b91c1c"/>
+                </g>
+              </svg>
+            </div>
+            <div id="hint-v1" class="text-xs text-stone-600 mt-1 font-cairo">
+              طول المتجه: <strong id="hint-v1-len">2cm</strong> | الزاوية: <strong id="hint-v1-ang">90° + 60° = 150°</strong>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Solution Heading -->
+        <div class="text-lg sm:text-xl font-bold text-gray-900 mt-5 mb-3 flex items-center justify-between">
+          <span>الحــــــل :</span>
+          <span class="text-xs font-cairo text-stone-500 font-normal">💡 يُحدّث هذا الجدول تلقائياً وبشكل فوري عند تحريك المتجهات</span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <table id="solution-table" class="w-full border-collapse border-2 border-[#a38a9d] text-center bg-white shadow-sm rounded-sm">
+            <thead>
+              <tr class="h-12 bg-[#cfbccb] border-b-2 border-[#a38a9d]">
+                <!-- Column 3 (Left in RTL): v2 -->
+                <th class="w-[33%] border-l-2 border-[#a38a9d] text-base sm:text-lg font-bold text-[#1f2937] py-2 px-3">
+                  المتجه <span class="vec-sym text-[#1e4620]">v</span><sub class="text-xs">2</sub>
+                </th>
+                <!-- Column 2 (Middle): v1 -->
+                <th class="w-[33%] border-l-2 border-[#a38a9d] text-base sm:text-lg font-bold text-[#1f2937] py-2 px-3">
+                  المتجه <span class="vec-sym text-[#991b1b]">v</span><sub class="text-xs">1</sub>
+                </th>
+                <!-- Column 1 (Right in RTL): Empty Header -->
+                <th class="w-[34%] bg-[#cfbccb] py-2 px-3"></th>
+              </tr>
+            </thead>
+            <tbody class="text-base sm:text-lg divide-y-2 divide-[#a38a9d]">
+              <!-- Row 1: Ruler measurement -->
+              <tr id="row-length" class="table-cell-hover cursor-pointer" onclick="highlightConcept('length')">
+                <td id="tbl-v2-length" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800">3cm</td>
+                <td id="tbl-v1-length" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800">2cm</td>
+                <td class="bg-[#eee4ec] font-bold text-gray-800 py-3 px-3 text-center sm:text-right sm:pr-6">
+                  طول المتجه باستخدام المسطرة
+                </td>
+              </tr>
+
+              <!-- Row 2: Vector Speed Magnitude -->
+              <tr id="row-speed" class="table-cell-hover cursor-pointer" onclick="highlightConcept('speed')">
+                <td id="tbl-v2-speed" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800">3m/s</td>
+                <td id="tbl-v1-speed" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800">2m/s</td>
+                <td class="bg-[#eee4ec] font-bold text-gray-800 py-3 px-3 text-center sm:text-right sm:pr-6">
+                  مقدار السرعة المتجهة
+                </td>
+              </tr>
+
+              <!-- Row 3: Angle from Reference Axis -->
+              <tr id="row-angle" class="table-cell-hover cursor-pointer" onclick="highlightConcept('angle')">
+                <td id="tbl-v2-angle" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800 dir-ltr text-center">
+                  180°+30°=210°
+                </td>
+                <td id="tbl-v1-angle" class="border-l-2 border-[#a38a9d] py-3 font-math font-semibold text-gray-800 dir-ltr text-center">
+                  90°+60°=150°
+                </td>
+                <td class="bg-[#eee4ec] font-bold text-gray-800 py-3 px-3 text-center sm:text-right sm:pr-6">
+                  الزاوية بين المتجه ومحور الاسناد
+                </td>
+              </tr>
+
+              <!-- Row 4: Mathematical Representation (V, theta) -->
+              <tr id="row-rep" class="table-cell-hover cursor-pointer bg-purple-50/40" onclick="highlightConcept('rep')">
+                <td id="tbl-v2-rep" class="border-l-2 border-[#a38a9d] py-3.5 font-math font-bold text-gray-900 text-center">
+                  <span class="vec-sym text-[#1e4620]">v</span><sub>2</sub>=(3 m/s , 210°)
+                </td>
+                <td id="tbl-v1-rep" class="border-l-2 border-[#a38a9d] py-3.5 font-math font-bold text-gray-900 text-center">
+                  <span class="vec-sym text-[#991b1b]">v</span><sub>1</sub>=(2 m/s , 150°)
+                </td>
+                <td class="bg-[#eee4ec] font-bold text-gray-800 py-3.5 px-3 text-center sm:text-right sm:pr-6">
+                  التمثيل الحسابي للمتجه
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Explanatory Banner -->
+        <div id="explanation-box" class="mt-4 p-3.5 bg-purple-100/70 border border-purple-300 rounded-xl text-sm font-cairo text-gray-800 transition-all">
+          <div class="flex items-start gap-2">
+            <span class="text-xl">💡</span>
+            <div>
+              <strong id="exp-title" class="text-[#78536f] text-base block mb-0.5">ملاحظة تعليمية تفاعلية:</strong>
+              <p id="exp-text" class="leading-relaxed">قم بلمس أو سحب حلقة رأس أي سهم لتشاهد كيف يتغير طول السهم بالسنتمترات، وتتغير السرعة والزاوية الحسابية آنياً في الجدول!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini AI Physics Assistant Card Section -->
+        <div id="ai-assistant-container" class="mt-6 border-2 border-[#78536f]/30 bg-gradient-to-b from-[#f9f5f8] to-white rounded-2xl p-4 sm:p-6 shadow-md transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-purple-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#78536f] to-[#4a2e44] flex items-center justify-center text-white text-lg shadow-sm">
+                ✨
+              </div>
+              <div>
+                <h3 class="font-cairo font-bold text-base sm:text-lg text-[#58334f]">مساعد الفيزياء التفاعلي الذكي (Gemini AI)</h3>
+                <p class="text-xs font-cairo text-stone-500">تحليل لحظي للمتجهات الحالية، توليد مسائل فيزيائية، وشرح صوتي</p>
+              </div>
+            </div>
+            <!-- AI Tabs -->
+            <div class="flex items-center gap-1 bg-purple-100/80 p-1 rounded-xl text-xs font-cairo font-bold">
+              <button id="tab-btn-tutor" onclick="switchAiTab('tutor')" class="px-3 py-1.5 rounded-lg bg-white text-[#58334f] shadow-sm transition">
+                👨‍🏫 الشرح الذكي
+              </button>
+              <button id="tab-btn-quiz" onclick="switchAiTab('quiz')" class="px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">
+                🎯 تحدي ومسائل
+              </button>
+              <button id="tab-btn-audio" onclick="switchAiTab('audio')" class="px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">
+                🎙️ استمع للشرح
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 1: AI Tutor & Live Analysis -->
+          <div id="ai-tab-tutor" class="mt-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-cairo font-bold text-stone-600">أسئلة سريعة حول المتجهات المعروضة:</span>
+              <button onclick="askAiPhysics('explain_current')" class="text-xs font-cairo bg-white hover:bg-purple-50 text-[#78536f] border border-[#d6c7d2] px-2.5 py-1 rounded-lg transition shadow-2xs">
+                🔍 اشرح لي زوايا الإسناد للمتجهين الحاليين
+              </button>
+              <button onclick="askAiPhysics('components')" class="text-xs font-cairo bg-white hover:bg-purple-50 text-[#78536f] border border-[#d6c7d2] px-2.5 py-1 rounded-lg transition shadow-2xs">
+                📐 احسب المركبات السينية والصادية (vx, vy)
+              </button>
+              <button onclick="askAiPhysics('resultant')" class="text-xs font-cairo bg-white hover:bg-purple-50 text-[#78536f] border border-[#d6c7d2] px-2.5 py-1 rounded-lg transition shadow-2xs">
+                ⚡ احسب متجه السرعة المحصلة (v1 + v2)
+              </button>
+            </div>
+
+            <!-- Custom Question Input -->
+            <div class="relative flex items-center gap-2 mt-2">
+              <input id="ai-user-prompt" type="text" placeholder="اكتب سؤالك لمعلم الفيزياء الذكي حول هذه الصفحة المتجهة..." class="w-full text-sm font-cairo px-4 py-2.5 rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-[#78536f] focus:border-transparent bg-white shadow-inner placeholder:text-stone-400">
+              <button id="ai-ask-btn" onclick="askAiPhysics('custom')" class="shrink-0 px-4 py-2.5 bg-[#78536f] hover:bg-[#58334f] text-white font-cairo text-sm font-bold rounded-xl transition shadow flex items-center gap-1">
+                <span>إرسال</span>
+                <span>🚀</span>
+              </button>
+            </div>
+
+            <!-- Output Box -->
+            <div id="ai-tutor-output" class="hidden relative p-4 rounded-xl bg-white border border-purple-200 text-sm font-cairo leading-relaxed text-gray-800 shadow-inner">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-100 text-xs text-stone-500 font-semibold">
+                <span class="flex items-center gap-1.5 text-[#58334f]">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  إجابة أستاذ الفيزياء الافتراضي
+                </span>
+                <button onclick="copyAiResponse()" class="text-[#78536f] hover:underline flex items-center gap-1">
+                  📋 نسخ التفسير
+                </button>
+              </div>
+              <div id="ai-tutor-text" class="whitespace-pre-line text-justify leading-7"></div>
+            </div>
+          </div>
+
+          <!-- Tab 2: AI Practice Challenges -->
+          <div id="ai-tab-quiz" class="hidden mt-4 space-y-3">
+            <div class="p-3.5 bg-indigo-50/60 rounded-xl border border-indigo-150 flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <strong class="font-cairo text-indigo-900 text-sm block">مولد التحديات الفيزيائية الذكية</strong>
+                <span class="text-xs font-cairo text-indigo-700">اضغط لتوليد مسألة فيزيائية، ثم حرّك المتجه على الرسم وانقر للتحقق من إجابتك!</span>
+              </div>
+              <button id="generate-challenge-btn" onclick="generateAiChallenge()" class="text-xs font-cairo font-bold px-3.5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl transition shadow flex items-center gap-1">
+                <span>توليد مسألة جديدة ✨</span>
+              </button>
+            </div>
+
+            <div id="ai-challenge-box" class="hidden p-4 bg-white rounded-xl border border-indigo-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-cairo font-bold text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-full">المسألة المطلوبة:</span>
+                <span id="target-feedback-badge" class="text-xs font-cairo font-semibold text-stone-500">حرّك المتجهات لتطابق الشروط</span>
+              </div>
+              <p id="ai-challenge-statement" class="text-sm font-cairo font-semibold text-gray-800 leading-relaxed"></p>
+              
+              <div class="flex items-center justify-between pt-2 border-t border-gray-100 flex-wrap gap-2">
+                <span class="text-xs font-cairo text-stone-500">المتجه الحالي: <span id="challenge-current-vals" class="font-bold text-gray-700"></span></span>
+                <button onclick="verifyChallengeWithAi()" class="text-xs font-cairo font-bold px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg transition shadow">
+                  ✅ فحص تطابق الحل بالذكاء الاصطناعي
+                </button>
+              </div>
+              <div id="challenge-eval-result" class="hidden p-3 rounded-lg text-xs sm:text-sm font-cairo leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Speech Audio (Gemini TTS) -->
+          <div id="ai-tab-audio" class="hidden mt-4 space-y-3">
+            <div class="p-4 bg-purple-50/70 border border-purple-200 rounded-xl space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-cairo font-bold text-sm text-[#58334f]">الشرح الصوتي التفاعلي للدرس (Gemini TTS)</h4>
+                  <p class="text-xs font-cairo text-stone-600 mt-0.5">استمع لمعلم الفيزياء وهو يشرح خطوات إيجاد المقادير والزوايا المرجعية للمتجهات الحالية بصوت واضح ونطق عربي سليم.</p>
+                </div>
+                <span class="text-2xl">🎧</span>
+              </div>
+
+              <div class="flex items-center gap-3 pt-2">
+                <button id="btn-play-tts" onclick="generateAndPlayTTS()" class="px-4 py-2.5 bg-[#78536f] hover:bg-[#58334f] text-white text-xs sm:text-sm font-cairo font-bold rounded-xl transition shadow flex items-center gap-2">
+                  <span id="tts-icon">▶️</span>
+                  <span id="tts-label">توليد وسماع الشرح الصوتي الآن</span>
+                </button>
+                <button id="btn-stop-tts" onclick="stopAudioPlayback()" class="hidden px-3 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-cairo font-bold rounded-xl transition border border-rose-300">
+                  ⏹️ إيقاف الصوت
+                </button>
+                <div id="audio-loading-pulse" class="hidden flex items-center gap-1.5 text-xs font-cairo text-purple-800 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-purple-600 animate-bounce"></span>
+                  <span>جاري تركيب الصوت بواسطة Gemini...</span>
+                </div>
+              </div>
+              <audio id="tts-audio-player" class="w-full mt-2 hidden" controls></audio>
+            </div>
+          </div>
+
+          <!-- AI Loading Bar Overlay / Status -->
+          <div id="ai-loading-indicator" class="hidden mt-3 p-3 bg-purple-100/60 rounded-xl flex items-center justify-center gap-3 border border-purple-200">
+            <div class="w-5 h-5 border-3 border-[#78536f] border-t-transparent rounded-full animate-spin"></div>
+            <span id="ai-loading-msg" class="text-xs font-cairo font-bold text-[#58334f]">جاري التواصل مع نموذج Gemini 3 Flash...</span>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div id="interactive-protractor" class="hidden absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-2xl border-2 border-[#78536f] max-w-sm w-full text-center">
+      <div class="flex justify-between items-center mb-2 pb-2 border-b border-gray-200">
+        <h4 class="font-cairo font-bold text-[#78536f]">المنقلة الافتراضية لحساب الزاوية 📐</h4>
+        <button onclick="toggleProtractor()" class="text-gray-400 hover:text-gray-700 text-lg font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-600 font-cairo mb-3">
+        محور الإسناد المرجعي هو محور السينات الموجب <span class="font-math font-bold">+x</span> (الزاوية 0°).
+      </p>
+      <!-- Visual Angle wheel preview -->
+      <div class="relative w-44 h-44 mx-auto my-2">
+        <svg class="w-full h-full" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" fill="#faf5f8" stroke="#78536f" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="10" y1="100" x2="190" y2="100" stroke="#78536f" stroke-width="1.5"/>
+          <line x1="100" y1="10" x2="100" y2="190" stroke="#78536f" stroke-width="1.5"/>
+          <!-- 150 deg ray -->
+          <line x1="100" y1="100" x2="22" y2="55" stroke="#dc2626" stroke-width="3"/>
+          <text x="18" y="50" font-size="12" font-weight="bold" fill="#dc2626">150°</text>
+          <!-- 210 deg ray -->
+          <line x1="100" y1="100" x2="22" y2="145" stroke="#2e7d32" stroke-width="3"/>
+          <text x="18" y="160" font-size="12" font-weight="bold" fill="#2e7d32">210°</text>
+          <circle cx="100" cy="100" r="5" fill="#78536f"/>
+        </svg>
+      </div>
+      <div class="mt-2 text-xs font-cairo text-stone-700 bg-stone-100 p-2 rounded">
+        • للمتجه <span class="font-bold text-red-600">v1</span>: 90° + 60° = <strong>150°</strong><br>
+        • للمتجه <span class="font-bold text-green-700">v2</span>: 180° + 30° = <strong>210°</strong>
+      </div>
+    </div>
+
+    <div class="relative mt-14 pt-4 border-t border-gray-100 flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-cairo">
+        <span class="text-stone-500">منهاج الفيزياء — تمثيل المتجهات</span>
+        <span class="text-stone-300">•</span>
+        <span class="text-[#78536f] font-bold">إعداد معلم الفيزياء: محمد السيد عبد الله</span>
+      </div>
+      
+      <!-- Bottom-left / Corner Page Number Triangle & Stripes Badge (Exact match) -->
+      <div class="absolute -bottom-6 -right-6 sm:-bottom-12 sm:-right-12 w-48 h-48 pointer-events-none overflow-hidden">
+        <svg class="w-full h-full" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer diagonal ribbons in purple shades -->
+          <polygon points="160,50 160,85 85,160 50,160" fill="#6d4b65" />
+          <polygon points="160,85 160,115 115,160 85,160" fill="#8b6582" />
+          <polygon points="160,115 160,140 140,160 115,160" fill="#583750" />
+          <!-- Page Number Triangle Badge -->
+          <polygon points="160,105 160,160 105,160" fill="#e8dce4" />
+          <!-- Arabic Number ٧٦ (76) -->
+          <text x="135" y="148" font-family="'Cairo', sans-serif" font-weight="bold" font-size="18" fill="#58334f" text-anchor="middle">٧٦</text>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Scale definition: 35 SVG pixels = 1.0 cm = 1.0 m/s
+    const PIXELS_PER_CM = 35;
+    const ORIGIN = { x: 150, y: 120 };
+
+    // Initial default textbook states matching expected property keys (rCm, thetaDeg)
+    const defaultState = {
+      v1: { rCm: 2.0, thetaDeg: 150 }, // Car 1 (top-left direction: 90 + 60 = 150°)
+      v2: { rCm: 3.0, thetaDeg: 210 }  // Car 2 (bottom-left direction: 180 + 30 = 210°)
+    };
+
+    let v1State = { ...defaultState.v1 };
+    let v2State = { ...defaultState.v2 };
+
+    // Helper: Calculate polar coordinates from canvas position
+    function cartesianToPolar(px, py) {
+      const dx = px - ORIGIN.x;
+      const dy = -(py - ORIGIN.y); // inverted SVG y-axis
+      let rPixels = Math.sqrt(dx * dx + dy * dy);
+      let rCm = rPixels / PIXELS_PER_CM;
+      
+      // Clamp bounds for clean visual presentation
+      if (rCm < 0.8) rCm = 0.8;
+      if (rCm > 3.6) rCm = 3.6;
+
+      let thetaRad = Math.atan2(dy, dx);
+      let thetaDeg = (thetaRad * 180 / Math.PI);
+      if (thetaDeg < 0) thetaDeg += 360;
+
+      return { rCm, thetaDeg };
+    }
+
+    // Helper: Calculate point from polar coordinates
+    function polarToCartesian(rCm, thetaDeg) {
+      const radius = (typeof rCm === 'number' && !isNaN(rCm)) ? rCm : 2.0;
+      const angle = (typeof thetaDeg === 'number' && !isNaN(thetaDeg)) ? thetaDeg : 0;
+      const rPixels = radius * PIXELS_PER_CM;
+      const rad = angle * Math.PI / 180;
+      const x = ORIGIN.x + rPixels * Math.cos(rad);
+      const y = ORIGIN.y - rPixels * Math.sin(rad);
+      return { x, y };
+    }
+
+    // Generate Arc path for vector angle visualization
+    function generateArcPath(startDeg, endDeg, radius = 40) {
+      const startRad = startDeg * Math.PI / 180;
+      const endRad = endDeg * Math.PI / 180;
+
+      const x1 = ORIGIN.x + radius * Math.cos(startRad);
+      const y1 = ORIGIN.y - radius * Math.sin(startRad);
+      const x2 = ORIGIN.x + radius * Math.cos(endRad);
+      const y2 = ORIGIN.y - radius * Math.sin(endRad);
+
+      let delta = endDeg - startDeg;
+      while (delta < 0) delta += 360;
+      while (delta >= 360) delta -= 360;
+
+      const largeArc = delta > 180 ? 1 : 0;
+      // In SVG inverted y, sweep = 0 corresponds to counter-clockwise in Cartesian
+      return `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 0 ${x2} ${y2}`;
+    }
+
+    // Update Vector 1 graphics & DOM
+    function updateV1() {
+      const rCm = (v1State && typeof v1State.rCm === 'number') ? v1State.rCm : 2.0;
+      const thetaDeg = (v1State && typeof v1State.thetaDeg === 'number') ? v1State.thetaDeg : 150;
+      const pos = polarToCartesian(rCm, thetaDeg);
+      const line = document.getElementById('v1-line');
+      const handle = document.getElementById('v1-handle');
+      const arc = document.getElementById('v1-arc');
+      const arcLabel = document.getElementById('v1-arc-label');
+      const label = document.getElementById('v1-label');
+      const labelArrow = document.getElementById('v1-label-arrow');
+
+      if (!line || !handle || !arc) return;
+
+      // Update line & handle
+      line.setAttribute('x2', pos.x.toFixed(1));
+      line.setAttribute('y2', pos.y.toFixed(1));
+      handle.setAttribute('cx', pos.x.toFixed(1));
+      handle.setAttribute('cy', pos.y.toFixed(1));
+
+      // Update label positioning slightly past the arrow head
+      const rad = thetaDeg * Math.PI / 180;
+      const labelX = pos.x + 18 * Math.cos(rad);
+      const labelY = pos.y - 18 * Math.sin(rad) + 4;
+      if (label) {
+        label.setAttribute('x', labelX.toFixed(1));
+        label.setAttribute('y', labelY.toFixed(1));
+      }
+      if (labelArrow) {
+        labelArrow.setAttribute('d', `M ${labelX.toFixed(1)} ${(labelY - 14).toFixed(1)} L ${(labelX + 12).toFixed(1)} ${(labelY - 14).toFixed(1)} M ${(labelX + 9).toFixed(1)} ${(labelY - 17).toFixed(1)} L ${(labelX + 12).toFixed(1)} ${(labelY - 14).toFixed(1)} L ${(labelX + 9).toFixed(1)} ${(labelY - 11).toFixed(1)}`);
+      }
+
+      // Textbook format: angle between +y axis (90°) and vector (if in Q2) or total from +x
+      const degRounded = Math.round(thetaDeg);
+      const lenRounded = rCm.toFixed(1).replace('.0', '');
+      
+      // Update angle arc
+      if (degRounded >= 90 && degRounded <= 180) {
+        arc.setAttribute('d', generateArcPath(90, degRounded, 45));
+        const midRad = ((90 + degRounded) / 2) * Math.PI / 180;
+        arcLabel.setAttribute('x', (ORIGIN.x + 56 * Math.cos(midRad) - 8).toFixed(1));
+        arcLabel.setAttribute('y', (ORIGIN.y - 56 * Math.sin(midRad) + 5).toFixed(1));
+        arcLabel.textContent = `${degRounded - 90}°`;
+      } else {
+        arc.setAttribute('d', generateArcPath(0, degRounded, 38));
+        const midRad = (degRounded / 2) * Math.PI / 180;
+        arcLabel.setAttribute('x', (ORIGIN.x + 50 * Math.cos(midRad) - 8).toFixed(1));
+        arcLabel.setAttribute('y', (ORIGIN.y - 50 * Math.sin(midRad) + 5).toFixed(1));
+        arcLabel.textContent = `${degRounded}°`;
+      }
+
+      // Update Live Badges & Hints
+      const liveBadge = document.getElementById('live-badge-v1');
+      if (liveBadge) liveBadge.textContent = `θ = ${degRounded}° | r = ${lenRounded}cm`;
+      
+      let angleExplanation = '';
+      if (degRounded >= 90 && degRounded <= 180) {
+        angleExplanation = `90° + ${degRounded - 90}° = ${degRounded}°`;
+      } else {
+        angleExplanation = `${degRounded}°`;
+      }
+      const hintLen = document.getElementById('hint-v1-len');
+      const hintAng = document.getElementById('hint-v1-ang');
+      if (hintLen) hintLen.textContent = `${lenRounded}cm`;
+      if (hintAng) hintAng.textContent = angleExplanation;
+
+      // Synchronize with textbook table
+      const tblLen = document.getElementById('tbl-v1-length');
+      const tblSpeed = document.getElementById('tbl-v1-speed');
+      const tblAng = document.getElementById('tbl-v1-angle');
+      const tblRep = document.getElementById('tbl-v1-rep');
+      if (tblLen) tblLen.textContent = `${lenRounded}cm`;
+      if (tblSpeed) tblSpeed.textContent = `${lenRounded}m/s`;
+      if (tblAng) tblAng.textContent = angleExplanation;
+      if (tblRep) tblRep.innerHTML = `<span class="vec-sym text-[#991b1b]">v</span><sub>1</sub>=(${lenRounded} m/s , ${degRounded}°)`;
+    }
+
+    // Update Vector 2 graphics & DOM
+    function updateV2() {
+      const rCm = (v2State && typeof v2State.rCm === 'number') ? v2State.rCm : 3.0;
+      const thetaDeg = (v2State && typeof v2State.thetaDeg === 'number') ? v2State.thetaDeg : 210;
+      const pos = polarToCartesian(rCm, thetaDeg);
+      const line = document.getElementById('v2-line');
+      const handle = document.getElementById('v2-handle');
+      const arc = document.getElementById('v2-arc');
+      const arcLabel = document.getElementById('v2-arc-label');
+      const label = document.getElementById('v2-label');
+      const labelArrow = document.getElementById('v2-label-arrow');
+
+      if (!line || !handle || !arc) return;
+
+      // Update line & handle
+      line.setAttribute('x2', pos.x.toFixed(1));
+      line.setAttribute('y2', pos.y.toFixed(1));
+      handle.setAttribute('cx', pos.x.toFixed(1));
+      handle.setAttribute('cy', pos.y.toFixed(1));
+
+      // Update label positioning
+      const rad = thetaDeg * Math.PI / 180;
+      const labelX = pos.x + 18 * Math.cos(rad);
+      const labelY = pos.y - 18 * Math.sin(rad) + 4;
+      if (label) {
+        label.setAttribute('x', labelX.toFixed(1));
+        label.setAttribute('y', labelY.toFixed(1));
+      }
+      if (labelArrow) {
+        labelArrow.setAttribute('d', `M ${labelX.toFixed(1)} ${(labelY - 14).toFixed(1)} L ${(labelX + 12).toFixed(1)} ${(labelY - 14).toFixed(1)} M ${(labelX + 9).toFixed(1)} ${(labelY - 17).toFixed(1)} L ${(labelX + 12).toFixed(1)} ${(labelY - 14).toFixed(1)} L ${(labelX + 9).toFixed(1)} ${(labelY - 11).toFixed(1)}`);
+      }
+
+      const degRounded = Math.round(thetaDeg);
+      const lenRounded = rCm.toFixed(1).replace('.0', '');
+
+      // Textbook format for Car 2: 30° below -x axis (180° to 270°)
+      if (degRounded >= 180 && degRounded <= 270) {
+        arc.setAttribute('d', generateArcPath(180, degRounded, 50));
+        const midRad = ((180 + degRounded) / 2) * Math.PI / 180;
+        arcLabel.setAttribute('x', (ORIGIN.x + 62 * Math.cos(midRad) - 10).toFixed(1));
+        arcLabel.setAttribute('y', (ORIGIN.y - 62 * Math.sin(midRad) + 5).toFixed(1));
+        arcLabel.textContent = `${degRounded - 180}°`;
+      } else {
+        arc.setAttribute('d', generateArcPath(0, degRounded, 38));
+        const midRad = (degRounded / 2) * Math.PI / 180;
+        arcLabel.setAttribute('x', (ORIGIN.x + 50 * Math.cos(midRad) - 8).toFixed(1));
+        arcLabel.setAttribute('y', (ORIGIN.y - 50 * Math.sin(midRad) + 5).toFixed(1));
+        arcLabel.textContent = `${degRounded}°`;
+      }
+
+      // Update Live Badges & Hints
+      const liveBadge = document.getElementById('live-badge-v2');
+      if (liveBadge) liveBadge.textContent = `θ = ${degRounded}° | r = ${lenRounded}cm`;
+      
+      let angleExplanation = '';
+      if (degRounded >= 180 && degRounded <= 270) {
+        angleExplanation = `180° + ${degRounded - 180}° = ${degRounded}°`;
+      } else {
+        angleExplanation = `${degRounded}°`;
+      }
+      const hintLen = document.getElementById('hint-v2-len');
+      const hintAng = document.getElementById('hint-v2-ang');
+      if (hintLen) hintLen.textContent = `${lenRounded}cm`;
+      if (hintAng) hintAng.textContent = angleExplanation;
+
+      // Synchronize with textbook table
+      const tblLen = document.getElementById('tbl-v2-length');
+      const tblSpeed = document.getElementById('tbl-v2-speed');
+      const tblAng = document.getElementById('tbl-v2-angle');
+      const tblRep = document.getElementById('tbl-v2-rep');
+      if (tblLen) tblLen.textContent = `${lenRounded}cm`;
+      if (tblSpeed) tblSpeed.textContent = `${lenRounded}m/s`;
+      if (tblAng) tblAng.textContent = angleExplanation;
+      if (tblRep) tblRep.innerHTML = `<span class="vec-sym text-[#1e4620]">v</span><sub>2</sub>=(${lenRounded} m/s , ${degRounded}°)`;
+    }
+
+    function setupDrag(svgId, handleId, onUpdate) {
+      const svg = document.getElementById(svgId);
+      const handle = document.getElementById(handleId);
+      if (!svg || !handle) return;
+      let isDragging = false;
+
+      function getSvgCoordinates(e) {
+        const pt = svg.createSVGPoint();
+        const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+        const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM().inverse();
+        return pt.matrixTransform(ctm);
+      }
+
+      function startDrag(e) {
+        e.preventDefault();
+        isDragging = true;
+        handle.setAttribute('r', '16');
+        handle.setAttribute('fill-opacity', '0.45');
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('touchmove', moveDrag, { passive: false });
+        window.addEventListener('touchend', endDrag);
+      }
+
+      function moveDrag(e) {
+        if (!isDragging) return;
+        if (e.cancelable) e.preventDefault();
+        const coords = getSvgCoordinates(e);
+        const polar = cartesianToPolar(coords.x, coords.y);
+        onUpdate(polar);
+      }
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        handle.setAttribute('r', '12');
+        handle.setAttribute('fill-opacity', '0.25');
+        window.removeEventListener('mousemove', moveDrag);
+        window.removeEventListener('mouseup', endDrag);
+        window.removeEventListener('touchmove', moveDrag);
+        window.removeEventListener('touchend', endDrag);
+      }
+
+      handle.addEventListener('mousedown', startDrag);
+      handle.addEventListener('touchstart', startDrag, { passive: false });
+      
+      // Also allow clicking anywhere on the SVG to immediately place the vector
+      svg.addEventListener('click', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('drag-handle')) return;
+        const coords = getSvgCoordinates(e);
+        const polar = cartesianToPolar(coords.x, coords.y);
+        onUpdate(polar);
+      });
+    }
+
+    // Reset vectors back to exact book textbook values
+    function resetVectors() {
+      v1State = { ...defaultState.v1 };
+      v2State = { ...defaultState.v2 };
+      updateV1();
+      updateV2();
+    }
+
+    // Initialize drag logic
+    setupDrag('svg-car1', 'v1-handle', (polar) => {
+      v1State = polar;
+      updateV1();
+    });
+
+    setupDrag('svg-car2', 'v2-handle', (polar) => {
+      v2State = polar;
+      updateV2();
+    });
+
+    // Toggle interactive protractor modal
+    function toggleProtractor() {
+      const p = document.getElementById('interactive-protractor');
+      if (p) p.classList.toggle('hidden');
+    }
+
+    // Concept details box on row clicks
+    function highlightConcept(type) {
+      const expTitle = document.getElementById('exp-title');
+      const expText = document.getElementById('exp-text');
+
+      const explanations = {
+        'length': {
+          title: 'قياس طول المتجه بالمسطرة:',
+          text: `يتم قياس طول السهم من نقطة الأصل حتى رأسه. حالياً: سهم السيارة الأولى = ${document.getElementById('tbl-v1-length').textContent}، وسهم السيارة الثانية = ${document.getElementById('tbl-v2-length').textContent}.`
+        },
+        'speed': {
+          title: 'التحويل بمقياس الرسم (1cm : 1m/s):',
+          text: `كل 1cm على الرسم يعادل 1m/s. يتم ضرب طول المتجه بالسنتيمتر بمقياس الرسم للحصول على السرعة الفيزيائية بوحدة m/s.`
+        },
+        'angle': {
+          title: 'تحديد زاوية الاتجاه المرجعية (محور الإسناد +x):',
+          text: `تقاس زاوية الإسناد θ دائماً بدءاً من محور السينات الموجب (+x) بعكس دوران عقارب الساعة. حتى لو أُعطيت الزاوية بالنسبة لمحور الصادات أو محور -x، يجب تحويلها لتبدأ من (+x).`
+        },
+        'rep': {
+          title: 'كتابة المتجه بالصورة الحسابية: V = (المقدار , θ)',
+          text: `يكتب المتجه كزوج مرتب يحوي المقدار الفيزيائي ووحدة قياسه والزاوية المرجعية: v = (V , θ).`
+        }
+      };
+
+      if (explanations[type] && expTitle && expText) {
+        expTitle.textContent = explanations[type].title;
+        expText.textContent = explanations[type].text;
+      }
+    }
+
+    // Gemini API Setup
+    const geminiApiKey = ""; // Runtime will supply key in Canvas environment
+    const GEMINI_TEXT_MODEL = "gemini-3-flash-preview";
+    const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+    let currentAudioElement = null;
+    let activeChallengeData = null;
+
+    // Helper: Execute Gemini API with Exponential Backoff
+    async function callGeminiApi(model, payload, retries = 3, delay = 1000) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`;
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            return await response.json();
+          }
+          if (response.status === 429 || response.status >= 500) {
+            // Throttling / server transient error, retry with exponential delay
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`Gemini API error status: ${response.status}`);
+        } catch (err) {
+          if (attempt === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // Helper: Convert PCM16 to WAV Blob
+    function pcmToWav(pcmData, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = pcmData.length * (bitsPerSample / 8);
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeString(offset, string) {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // Linear PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      // Write PCM data
+      let offset = 44;
+      for (let i = 0; i < pcmData.length; i++, offset += 2) {
+        view.setInt16(offset, pcmData[i], true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = window.atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function switchAiTab(tabName) {
+      const tabs = ['tutor', 'quiz', 'audio'];
+      tabs.forEach(t => {
+        const pane = document.getElementById(`ai-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          if (pane) pane.classList.remove('hidden');
+          if (btn) {
+            btn.classList.add('bg-white', 'text-[#58334f]', 'shadow-sm');
+            btn.classList.remove('text-stone-600');
+          }
+        } else {
+          if (pane) pane.classList.add('hidden');
+          if (btn) {
+            btn.classList.remove('bg-white', 'text-[#58334f]', 'shadow-sm');
+            btn.classList.add('text-stone-600');
+          }
+        }
+      });
+    }
+
+    function toggleAiDrawer() {
+      const container = document.getElementById('ai-assistant-container');
+      if (container) {
+        container.scrollIntoView({ behavior: 'smooth' });
+        container.classList.add('ring-4', 'ring-purple-300');
+        setTimeout(() => container.classList.remove('ring-4', 'ring-purple-300'), 1500);
+      }
+    }
+
+    async function askAiPhysics(mode) {
+      const loading = document.getElementById('ai-loading-indicator');
+      const loadingMsg = document.getElementById('ai-loading-msg');
+      const outputBox = document.getElementById('ai-tutor-output');
+      const outputText = document.getElementById('ai-tutor-text');
+      const userPromptInput = document.getElementById('ai-user-prompt');
+
+      const v1L = v1State.rCm.toFixed(1);
+      const v1A = Math.round(v1State.thetaDeg);
+      const v2L = v2State.rCm.toFixed(1);
+      const v2A = Math.round(v2State.thetaDeg);
+
+      let prompt = '';
+      if (mode === 'explain_current') {
+        prompt = `اشرح للطالب بأسلوب فيزيائي مدرسي مشوق ومبسط كيف حددنا الزاوية المرجعية ومقدار السرعة للمتجهين الحاليين:
+- المتجه v1: طوله ${v1L} cm، وسرعته ${v1L} m/s، وزاويته من محور السينات الموجب θ1 = ${v1A}° (بينما كانت الزاوية على الرسم مع محور الصادات 60° في الربع الثاني: 90° + 60° = 150°).
+- المتجه v2: طوله ${v2L} cm، وسرعته ${v2L} m/s، وزاويته من محور السينات الموجب θ2 = ${v2A}° (حيث الزاوية تحت محور السينات السالب 30° في الربع الثالث: 180° + 30° = 210°).
+وضح أهمية البدء من محور الإسناد المرجعي (+x) بعكس عقارب الساعة وكيف يكتب الزوج المرتب v=(V, θ).`;
+      } else if (mode === 'components') {
+        prompt = `احسب رياضياً وفيزيائياً مركبات السرعة المتعامدة الأفقية والعمودية (vx, vy) للمتجهين الحاليين مع خطوات التعويض:
+- المتجه v1: المقدار ${v1L} m/s والزاوية ${v1A}°: vx1 = V cos(θ), vy1 = V sin(θ).
+- المتجه v2: المقدار ${v2L} m/s والزاوية ${v2A}°: vx2 = V cos(θ), vy2 = V sin(θ).
+بين إشارات المركبات (موجبة أم سالبة) بناءً على الربع الذي يقع فيه كل متجه.`;
+      } else if (mode === 'resultant') {
+        prompt = `احسب محصلة المتجهين الحاليين (v_resultant = v1 + v2):
+- v1 = (${v1L} m/s, ${v1A}°)
+- v2 = (${v2L} m/s, ${v2A}°)
+اجمع المركبات السينية Rx = vx1 + vx2 والمركبات الصادية Ry = vy1 + vy2، ثم احسب مقدار المحصلة R = √(Rx² + Ry²) وزاوية اتجاهها tan(α) = Ry / Rx بالخطوات المنهجية.`;
+      } else {
+        const customQ = userPromptInput ? userPromptInput.value.trim() : '';
+        if (!customQ) {
+          userPromptInput.focus();
+          return;
+        }
+        prompt = `سؤال الطالب حول درس المتجهات والسيارتين: "${customQ}".
+البيانات الحالية على الشاشة:
+المتجه v1: المقدار ${v1L} m/s، الزاوية ${v1A}°
+المتجه v2: المقدار ${v2L} m/s، الزاوية ${v2A}°
+مقياس الرسم: 1cm = 1m/s.
+أجب بصفة أستاذ فيزياء متميز ومساعد (الأستاذ محمد السيد عبد الله)، بأسلوب تشجيعي مع أمثلة وقوانين دقيقة.`;
+      }
+
+      if (loading) {
+        loading.classList.remove('hidden');
+        if (loadingMsg) loadingMsg.textContent = "جاري صياغة التفسير الفيزيائي بواسطة Gemini 3 Flash...";
+      }
+
+      const systemInstruction = `أنت معلم فيزياء مدرسي عربي خبير وملهم يُدعى (أ. محمد السيد عبد الله).
+تشرح للطلاب درس "تمثيل الكميات المتجهة حسابياً وبيانياً" للصف العاشر/الحادي عشر.
+كن دقيقاً علمياً، استعمل رموز الفيزياء الواضحة والخطوات المرتبة بنقاط، ووضّح زاوية الإسناد المرجعية دائماً بأنها تبدأ من محور السينات الموجب (+x) بعكس اتجاه دوران عقارب الساعة.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      try {
+        const data = await callGeminiApi(GEMINI_TEXT_MODEL, payload);
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          if (outputText) outputText.innerText = text;
+          if (outputBox) outputBox.classList.remove('hidden');
+        } else {
+          if (outputText) outputText.innerText = "تعذر توليد الإجابة حالياً، يرجى المحاولة مرة أخرى.";
+          if (outputBox) outputBox.classList.remove('hidden');
+        }
+      } catch (e) {
+        if (outputText) outputText.innerText = "حدث خطأ أثناء الاتصال بالمعلم الذكي. تأكد من اتصال الإنترنت ثم أعد المحاولة.";
+        if (outputBox) outputBox.classList.remove('hidden');
+      } finally {
+        if (loading) loading.classList.add('hidden');
+      }
+    }
+
+    function copyAiResponse() {
+      const text = document.getElementById('ai-tutor-text')?.innerText || '';
+      if (!text) return;
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      const copyBtn = event?.currentTarget;
+      if (copyBtn) {
+        const orig = copyBtn.innerHTML;
+        copyBtn.innerHTML = "✅ تم النسخ!";
+        setTimeout(() => copyBtn.innerHTML = orig, 1800);
+      }
+    }
+
+    async function generateAiChallenge() {
+      const loading = document.getElementById('ai-loading-indicator');
+      const challengeBox = document.getElementById('ai-challenge-box');
+      const statement = document.getElementById('ai-challenge-statement');
+      const currentSpan = document.getElementById('challenge-current-vals');
+      const evalBox = document.getElementById('challenge-eval-result');
+
+      if (evalBox) evalBox.classList.add('hidden');
+      if (loading) {
+        loading.classList.remove('hidden');
+        document.getElementById('ai-loading-msg').textContent = "جاري توليد تحدي فيزيائي جديد عبر Gemini...";
+      }
+
+      // Randomize a vector challenge (e.g. Target vector v1 or v2 with specific properties)
+      const targetVector = Math.random() > 0.5 ? 'v1' : 'v2';
+      const targetSpeed = (Math.floor(Math.random() * 5) + 1.5).toFixed(1); // 1.5 to 3.5 cm
+      const testAngles = [30, 45, 60, 120, 135, 150, 210, 225, 240, 300, 315, 330];
+      const targetAngle = testAngles[Math.floor(Math.random() * testAngles.length)];
+
+      const prompt = `اصنع مسألة تحدي فيزيائية قصيرة ومباشرة لطالب فيزياء.
+المطلوب من الطالب هو سحب رأس السهم لضبط المتجه (${targetVector === 'v1' ? 'السيارة الأولى v1' : 'السيارة الثانية v2'}) في الرسم التفاعلي بحيث:
+- مقدار السرعة المتجهة المطلوب: ${targetSpeed} m/s
+- الزاوية المطلوبة من محور الإسناد المرجعي: ${targetAngle}°
+اكتب المسألة بنص مسألة فيزيائية شيقة مع وصف الاتجاه (مثلاً: في اتجاه يصنع كذا مع محور السينات أو الصادات)، مع إعطاء الهدف بوضوح وبأقل من 3 أسطر.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: "أنت معلم فيزياء تبتكر مسائل تدريبية ذكية وموجزة للطلاب." }] }
+      };
+
+      try {
+        const data = await callGeminiApi(GEMINI_TEXT_MODEL, payload);
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        activeChallengeData = {
+          targetVector,
+          targetSpeed: parseFloat(targetSpeed),
+          targetAngle: targetAngle,
+          statementText: text || `اضبط المتجه ${targetVector} على سرعة ${targetSpeed} m/s وزاوية مرجعية ${targetAngle}°`
+        };
+
+        if (statement) statement.innerText = activeChallengeData.statementText;
+        if (challengeBox) challengeBox.classList.remove('hidden');
+
+        // Update current reading in challenge panel
+        const curL = targetVector === 'v1' ? v1State.rCm.toFixed(1) : v2State.rCm.toFixed(1);
+        const curA = targetVector === 'v1' ? Math.round(v1State.thetaDeg) : Math.round(v2State.thetaDeg);
+        if (currentSpan) currentSpan.textContent = `${targetVector} = (${curL} m/s , ${curA}°)`;
+      } catch (e) {
+        if (statement) statement.innerText = "تعذر توليد التحدي حالياً، يرجى إعادة المحاولة.";
+        if (challengeBox) challengeBox.classList.remove('hidden');
+      } finally {
+        if (loading) loading.classList.add('hidden');
+      }
+    }
+
+    async function verifyChallengeWithAi() {
+      if (!activeChallengeData) return;
+      const evalBox = document.getElementById('challenge-eval-result');
+      const loading = document.getElementById('ai-loading-indicator');
+      const currentSpan = document.getElementById('challenge-current-vals');
+
+      const isV1 = activeChallengeData.targetVector === 'v1';
+      const curL = parseFloat(isV1 ? v1State.rCm.toFixed(1) : v2State.rCm.toFixed(1));
+      const curA = Math.round(isV1 ? v1State.thetaDeg : v2State.thetaDeg);
+
+      if (currentSpan) currentSpan.textContent = `${activeChallengeData.targetVector} = (${curL} m/s , ${curA}°)`;
+
+      const lenDiff = Math.abs(curL - activeChallengeData.targetSpeed);
+      let angleDiff = Math.abs(curA - activeChallengeData.targetAngle);
+      if (angleDiff > 180) angleDiff = 360 - angleDiff;
+
+      const isSuccess = (lenDiff <= 0.25 && angleDiff <= 6);
+
+      if (loading) {
+        loading.classList.remove('hidden');
+        document.getElementById('ai-loading-msg').textContent = "جاري تدقيق إجابتك بالذكاء الاصطناعي...";
+      }
+
+      const prompt = `الطالب يحاول حل التحدي التالي:
+المطلوب للمتجه ${activeChallengeData.targetVector}: المقدار = ${activeChallengeData.targetSpeed} m/s، الزاوية = ${activeChallengeData.targetAngle}°.
+قيم الطالب الحالية على الرسم البياني: المقدار = ${curL} m/s، الزاوية = ${curA}°.
+الفارق في المقدار: ${lenDiff.toFixed(2)} m/s، والفارق في الزاوية: ${angleDiff}°.
+النتيجة المحسوبة برمجياً: ${isSuccess ? "نجاح ممتاز وتطابق دقيق!" : "يحتاج تعديل بسيط"}.
+قدم تغذية راجعة لطيفة وتشجيعية من سطرين توجه الطالب لزيادة أو تقليل الطول أو تدوير السهم ليصل للحل المثالي.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: "أنت أستاذ فيزياء تشجع الطالب وتقدم توجيهاً دقيقاً." }] }
+      };
+
+      try {
+        const data = await callGeminiApi(GEMINI_TEXT_MODEL, payload);
+        const feedback = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (evalBox) {
+          evalBox.classList.remove('hidden');
+          if (isSuccess) {
+            evalBox.className = "p-3 rounded-lg text-xs sm:text-sm font-cairo leading-relaxed bg-emerald-100 text-emerald-900 border border-emerald-300";
+            evalBox.innerHTML = `<strong>🎉 أحسنت صنعاً! إجابة دقيقة وصحيحة:</strong><br>${feedback}`;
+          } else {
+            evalBox.className = "p-3 rounded-lg text-xs sm:text-sm font-cairo leading-relaxed bg-amber-50 text-amber-900 border border-amber-300";
+            evalBox.innerHTML = `<strong>🔍 ملاحظة توجيهية:</strong><br>${feedback}`;
+          }
+        }
+      } catch (e) {
+        if (evalBox) {
+          evalBox.classList.remove('hidden');
+          evalBox.className = isSuccess ? "p-3 rounded-lg bg-emerald-100 text-emerald-900" : "p-3 rounded-lg bg-amber-100 text-amber-900";
+          evalBox.innerText = isSuccess ? "أحسنت! إجابتك مطابقة للهدف تماماً!" : `ما زلت بحاجة لضبط السهم. الحالي: (${curL}m/s, ${curA}°)، المطلوب: (${activeChallengeData.targetSpeed}m/s, ${activeChallengeData.targetAngle}°).`;
+        }
+      } finally {
+        if (loading) loading.classList.add('hidden');
+      }
+    }
+
+    async function generateAndPlayTTS() {
+      const btnPlay = document.getElementById('btn-play-tts');
+      const btnStop = document.getElementById('btn-stop-tts');
+      const icon = document.getElementById('tts-icon');
+      const label = document.getElementById('tts-label');
+      const pulse = document.getElementById('audio-loading-pulse');
+      const player = document.getElementById('tts-audio-player');
+
+      const v1L = v1State.rCm.toFixed(1);
+      const v1A = Math.round(v1State.thetaDeg);
+      const v2L = v2State.rCm.toFixed(1);
+      const v2A = Math.round(v2State.thetaDeg);
+
+      const speechScript = `مرحباً بكم يا أبطال الفيزياء مع الأستاذ محمد السيد عبد الله.
+في هذا الدرس نتعلم تمثيل الكميات المتجهة حسابياً كزوج مرتب في قوسين: المقدار متبوعاً بوحدة القياس، ثم الزاوية المرجعية ثيتا.
+السيارة الأولى مقدار سرعتها ${v1L} متراً في الثانية، وزاويتها مع محور الإسناد المرجعي هي ${v1A} درجة. وتكتب: في واحد تساوي ${v1L} متر لكل ثانية، مع ${v1A} درجة.
+أما السيارة الثانية فسرعتها ${v2L} متراً في الثانية، وتصنع زاوية قدرها ${v2A} درجة بدءاً من محور السينات الموجب بعكس اتجاه عقارب الساعة. وتكتب: في إثنين تساوي ${v2L} متر لكل ثانية، مع ${v2A} درجة. تذكروا دائماً أن زاوية الإسناد تبدأ دوماً من محور السينات الموجب. بالتوفيق يا مبدعين!`;
+
+      if (pulse) pulse.classList.remove('hidden');
+      if (label) label.textContent = "جاري إعداد التسجيل الصوتي...";
+      if (icon) icon.textContent = "⏳";
+      if (btnPlay) btnPlay.disabled = true;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: speechScript }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: "Puck" }
+            }
+          }
+        }
+      };
+
+      try {
+        const responseData = await callGeminiApi(GEMINI_TTS_MODEL, payload);
+        const part = responseData?.candidates?.[0]?.content?.parts?.[0];
+        const base64Audio = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || "audio/L16;rate=24000";
+
+        if (base64Audio) {
+          const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+          const pcmBuffer = base64ToArrayBuffer(base64Audio);
+          const pcm16 = new Int16Array(pcmBuffer);
+          const wavBlob = pcmToWav(pcm16, sampleRate);
+          const audioUrl = URL.createObjectURL(wavBlob);
+
+          if (currentAudioElement) {
+            currentAudioElement.pause();
+          }
+
+          if (player) {
+            player.src = audioUrl;
+            player.classList.remove('hidden');
+            player.play();
+            currentAudioElement = player;
+          }
+
+          if (btnStop) btnStop.classList.remove('hidden');
+          if (label) label.textContent = "إعادة تشغيل الشرح الصوتي";
+          if (icon) icon.textContent = "🔄";
+        } else {
+          if (label) label.textContent = "تعذر تركيب الصوت، حاول ثانية";
+          if (icon) icon.textContent = "⚠️";
+        }
+      } catch (err) {
+        if (label) label.textContent = "خطأ في تشغيل الصوت";
+        if (icon) icon.textContent = "❌";
+      } finally {
+        if (pulse) pulse.classList.add('hidden');
+        if (btnPlay) btnPlay.disabled = false;
+      }
+    }
+
+    function stopAudioPlayback() {
+      if (currentAudioElement) {
+        currentAudioElement.pause();
+        currentAudioElement.currentTime = 0;
+      }
+      const btnStop = document.getElementById('btn-stop-tts');
+      if (btnStop) btnStop.classList.add('hidden');
+      const label = document.getElementById('tts-label');
+      const icon = document.getElementById('tts-icon');
+      if (label) label.textContent = "تشغيل الشرح الصوتي";
+      if (icon) icon.textContent = "▶️";
+    }
+
+    // Initial render
+    updateV1();
+    updateV2();
+  </script>
+</body>
+</html>

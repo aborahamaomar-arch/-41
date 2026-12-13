@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضاءة فيزيائية - إيجاد محصلة متجهين أو أكثر بالتحليل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- خطوط عربية كلاسيكية ومدرسية تحاكي الكتاب بدقة -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lateef:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+            background-color: #e9ecef;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .book-page {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12), 0 3px 10px rgba(0, 0, 0, 0.06);
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* خط إضاءة فيزيائية العلوي */
+        .header-title {
+            color: #7b4369;
+            font-family: 'Lateef', 'Amiri', serif;
+            font-size: 1.85rem;
+            letter-spacing: -0.5px;
+        }
+
+        /* الصندوق الرمادي كما في الكتاب */
+        .text-card {
+            background-color: #ebe7eb;
+            border-radius: 18px;
+        }
+
+        /* نصوص الشرح والقوانين */
+        .lesson-text {
+            color: #212529;
+            line-height: 2.1;
+            font-size: 1.06rem;
+            text-align: justify;
+            text-justify: inter-word;
+        }
+
+        .math-symbol {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .vector-arrow {
+            position: relative;
+            display: inline-block;
+            padding-top: 3px;
+        }
+
+        .vector-arrow::after {
+            content: "→";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0.9);
+            font-size: 11px;
+            font-family: sans-serif;
+            font-weight: normal;
+        }
+
+        /* شريط التمرير المخصص للمنزلقات */
+        input[type=range] {
+            accent-color: #7b4369;
+        }
+
+        /* زخرفة الصفحة الهندسية بالزاوية السفلية */
+        .page-corner-deco {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 170px;
+            height: 170px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-6 md:p-10 flex flex-col items-center justify-center min-h-screen">
+
+    <!-- الحاوية الأساسية لصفحة الكتاب -->
+    <div class="book-page w-full max-w-5xl rounded-sm p-6 sm:p-12 md:p-14 relative flex flex-col justify-between">
+        
+        <!-- ترويسة الصفحة: إضاءة فيزيائية -->
+        <div class="flex justify-start items-center mb-4 sm:mb-6 pr-2">
+            <h1 class="header-title font-bold text-2xl sm:text-3xl">إضاءة فيزيائية..</h1>
+        </div>
+
+        <!-- الصندوق الرئيسي الملون المطابق للصورة -->
+        <div class="text-card p-5 sm:p-8 md:p-9 mb-12 shadow-inner">
+            
+            <!-- عنوان الدرس في المنتصف -->
+            <h2 class="text-center font-bold text-lg sm:text-xl md:text-2xl text-gray-800 mb-6">
+                إيجاد محصلة متجهين أو أكثر بالتحليل
+            </h2>
+
+            <!-- محتوى الدرس: الرسم التفاعلي + النص العربي -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- عمود الرسم التفاعلي (يسار في الصورة، يمين في grid مع الترتيب lg:order-1) -->
+                <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col items-center bg-white/70 p-3 rounded-2xl border border-purple-200/60 shadow-sm">
+                    
+                    <div class="relative w-full aspect-square max-w-[340px]">
+                        <canvas id="vectorCanvas" class="w-full h-full rounded-xl cursor-crosshair touch-none"></canvas>
+                        
+                        <!-- إرشادات التفاعل الخفيفة -->
+                        <div class="absolute top-2 left-2 text-[10px] text-gray-500 bg-white/90 px-2 py-0.5 rounded shadow-sm">
+                            اسحب رؤوس الأسهم ✛
+                        </div>
+                    </div>
+
+                    <!-- مفتاح المصطلحات والألوان -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-3 text-xs font-semibold text-gray-700">
+                        <span class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#a3222e] inline-block"></span>
+                            المتجه <span class="vector-arrow font-serif">A</span>
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#1b6baf] inline-block"></span>
+                            المتجه <span class="vector-arrow font-serif">B</span>
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#202938] inline-block"></span>
+                            المحصلة <span class="vector-arrow font-serif">R</span>
+                        </span>
+                    </div>
+
+                    <!-- لوحة منزلقات إضافية للدقة عند الحاجة -->
+                    <div class="w-full mt-3 pt-2 border-t border-gray-200/80 text-xs text-gray-600 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span>A (أفقي: <b id="valAx">120</b> , رأسي: <b id="valAy">40</b>):</span>
+                            <input id="sliderA" type="range" min="30" max="180" value="126" class="w-24">
+                        </div>
+                        <div class="flex justify-between items-center gap-2">
+                            <span>B (أفقي: <b id="valBx">30</b> , رأسي: <b id="valBy">110</b>):</span>
+                            <input id="sliderB" type="range" min="30" max="180" value="114" class="w-24">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- عمود النص والشرح الفيزيائي والمعادلات (اليمين) -->
+                <div class="lg:col-span-7 order-1 lg:order-2 lesson-text">
+                    <p class="mb-3">
+                        تعتبر عملية تحليل المتجهات عملية معاكسة لعملية الجمع، إلا أنه يمكن تطبيق عملية تحليل عدة متجهات بهدف جمعها! كيف يمكن ذلك؟
+                    </p>
+                    <p class="mb-3">
+                        لحساب محصلة المتجهين (<span class="vector-arrow font-serif font-bold">A</span>) و(<span class="vector-arrow font-serif font-bold">B</span>) كما في الشكل المقابل، يمكن أولاً تحليل كل منهما إلى المركبتين الأفقية والرأسية، يتم جمع المركبتين الأفقيتين للمتجهين فيكون ناتج الجمع مساويًا لقيمة مركبة المحصلة الأفقية 
+                        <span class="font-serif font-bold mx-1 whitespace-nowrap text-purple-900" dir="ltr">
+                            <span class="vector-arrow">R</span><sub>x</sub> = <span class="vector-arrow">A</span><sub>x</sub> + <span class="vector-arrow">B</span><sub>x</sub>
+                        </span>،
+                        وناتمج جمع المركبتين الرأسيتين يمثل قيمة المركبة الرأسية للمحصلة 
+                        <span class="font-serif font-bold mx-1 whitespace-nowrap text-purple-900" dir="ltr">
+                            <span class="vector-arrow">R</span><sub>y</sub> = <span class="vector-arrow">A</span><sub>y</sub> + <span class="vector-arrow">B</span><sub>y</sub>
+                        </span> 
+                        ومن ثم باستخدام قانون فيثاغورث يمكن حساب مقدار المحصلة.
+                    </p>
+
+                    <!-- معادلة فيثاغورس المطابقة للكتاب تماماً مع عرض القيم اللحظية -->
+                    <div class="my-5 flex flex-col items-center justify-center">
+                        <div class="text-xl sm:text-2xl font-serif tracking-wide text-gray-900 flex items-center gap-1" dir="ltr">
+                            <span>R</span>
+                            <span>=</span>
+                            <span class="text-2xl sm:text-3xl font-light">√</span>
+                            <span class="border-t-2 border-black pt-0.5 px-1 -ml-1 text-lg sm:text-xl">
+                                <span>R</span><sub>x</sub><sup>2</sup> + <span>R</span><sub>y</sub><sup>2</sup>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- جدول تحليل المتجهات والتعويض وجمع المركبات -->
+                    <div class="mt-4 overflow-x-auto bg-white/90 p-3 sm:p-4 rounded-xl border border-purple-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-sm sm:text-base text-gray-800 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#7b4369]"></span>
+                                جدول تحليل المتجهات والجمع الجبري للمركبات:
+                            </span>
+                            <span class="text-[11px] text-gray-500 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
+                                تعويض لحظي مباشر
+                            </span>
+                        </div>
+                        
+                        <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-[#efe9f0] text-gray-800 border-b border-purple-200">
+                                    <th class="p-2 border-l border-purple-200 font-bold">المتجه</th>
+                                    <th class="p-2 border-l border-purple-200 font-bold">المقدار والاتجاه</th>
+                                    <th class="p-2 border-l border-purple-200 font-bold text-[#a3222e]">
+                                        المركبة الأفقية (<span class="font-serif">x</span>)<br>
+                                        <span class="text-[11px] font-normal text-gray-600 font-serif" dir="ltr">V<sub>x</sub> = V · cos(θ)</span>
+                                    </th>
+                                    <th class="p-2 font-bold text-[#1b6baf]">
+                                        المركبة الرأسية (<span class="font-serif">y</span>)<br>
+                                        <span class="text-[11px] font-normal text-gray-600 font-serif" dir="ltr">V<sub>y</sub> = V · sin(θ)</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-purple-100 font-serif">
+                                <!-- المتجه A -->
+                                <tr class="hover:bg-red-50/40 transition">
+                                    <td class="p-2 border-l border-purple-200 font-bold text-[#a3222e]">
+                                        <span class="vector-arrow">A</span>
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 text-gray-700 font-sans" dir="ltr">
+                                        A = <span id="tblMagA" class="font-bold">132.9</span> | θ<sub>A</sub> = <span id="tblAngA" class="font-bold">19.8</span>°
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 text-gray-800" dir="ltr">
+                                        <span class="text-[11px] text-gray-500 font-sans block sm:inline">A<sub>x</sub> = </span>
+                                        <span id="tblCompAx">132.9 · cos(20°)</span> = <b id="tblAxVal" class="text-[#a3222e]">125</b>
+                                    </td>
+                                    <td class="p-2 text-gray-800" dir="ltr">
+                                        <span class="text-[11px] text-gray-500 font-sans block sm:inline">A<sub>y</sub> = </span>
+                                        <span id="tblCompAy">132.9 · sin(20°)</span> = <b id="tblAyVal" class="text-[#a3222e]">45</b>
+                                    </td>
+                                </tr>
+
+                                <!-- المتجه B -->
+                                <tr class="hover:bg-blue-50/40 transition">
+                                    <td class="p-2 border-l border-purple-200 font-bold text-[#1b6baf]">
+                                        <span class="vector-arrow">B</span>
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 text-gray-700 font-sans" dir="ltr">
+                                        B = <span id="tblMagB" class="font-bold">120.2</span> | θ<sub>B</sub> = <span id="tblAngB" class="font-bold">73.1</span>°
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 text-gray-800" dir="ltr">
+                                        <span class="text-[11px] text-gray-500 font-sans block sm:inline">B<sub>x</sub> = </span>
+                                        <span id="tblCompBx">120.2 · cos(73°)</span> = <b id="tblBxVal" class="text-[#1b6baf]">35</b>
+                                    </td>
+                                    <td class="p-2 text-gray-800" dir="ltr">
+                                        <span class="text-[11px] text-gray-500 font-sans block sm:inline">B<sub>y</sub> = </span>
+                                        <span id="tblCompBy">120.2 · sin(73°)</span> = <b id="tblByVal" class="text-[#1b6baf]">115</b>
+                                    </td>
+                                </tr>
+
+                                <!-- صف الجمع (المحصلة) -->
+                                <tr class="bg-[#f7f3f7] font-bold text-purple-950">
+                                    <td class="p-2 border-l border-purple-200 font-bold text-gray-900">
+                                        المحصلة <span class="vector-arrow">R</span>
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 text-xs font-sans text-gray-600">
+                                        مجموع المركبات (<span class="font-serif">∑</span>)
+                                    </td>
+                                    <td class="p-2 border-l border-purple-200 bg-red-50/50" dir="ltr">
+                                        <div class="text-[11px] text-gray-500 font-sans">R<sub>x</sub> = A<sub>x</sub> + B<sub>x</sub></div>
+                                        <span id="tblCalcRx">125 + 35</span> = <b id="tblRxVal" class="text-base text-gray-900">160</b>
+                                    </td>
+                                    <td class="p-2 bg-blue-50/50" dir="ltr">
+                                        <div class="text-[11px] text-gray-500 font-sans">R<sub>y</sub> = A<sub>y</sub> + B<sub>y</sub></div>
+                                        <span id="tblCalcRy">45 + 115</span> = <b id="tblRyVal" class="text-base text-gray-900">160</b>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- ملخص التعويض في قانون فيثاغورس وزاوية المحصلة -->
+                        <div class="mt-3 pt-2.5 border-t border-purple-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-gray-800 bg-white p-2.5 rounded-lg">
+                            <div class="flex items-center gap-1 font-serif" dir="ltr">
+                                <span class="font-bold text-[#7b4369]">R = </span>
+                                <span>√(<span id="boxSubRx">160</span><sup>2</sup> + <span id="boxSubRy">160</span><sup>2</sup>)</span>
+                                <span>=</span>
+                                <b id="boxRmagFinal" class="text-purple-900 text-base">226.3</b>
+                                <span class="text-xs text-gray-500 font-sans">وحدة</span>
+                            </div>
+
+                            <div class="flex items-center gap-1 font-serif" dir="ltr">
+                                <span class="font-bold text-gray-700">θ<sub>R</sub> = tan<sup>-1</sup>(R<sub>y</sub> / R<sub>x</sub>) = </span>
+                                <b id="boxThetaR" class="text-indigo-800 text-sm">45.0</b>°
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- الركن الهندسي السفلي الأيسر المميز للكتاب المدرسي (المثلثات ورقم 91) -->
+        <div class="page-corner-deco">
+            <svg viewBox="0 0 160 160" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <!-- المثلث البنفسجي الغامق في أقصى الزاوية السفلية -->
+                <polygon points="0,30 0,160 130,160" fill="#75526d" />
+                
+                <!-- المثلث الوردي / الموف الفاتح المجاور -->
+                <polygon points="0,160 130,160 65,95" fill="#cf869a" opacity="0.95" />
+                
+                <!-- الخط الأبيض الفاصل النظيف -->
+                <line x1="0" y1="30" x2="130" y2="160" stroke="#ffffff" stroke-width="4" />
+                <line x1="130" y1="160" x2="65" y2="95" stroke="#ffffff" stroke-width="3" />
+                <line x1="0" y1="160" x2="65" y2="95" stroke="#ffffff" stroke-width="3" />
+                
+                <!-- رقم الصفحة ٩١ أو 91 كما بالصورة بخط أنيق -->
+                <text x="38" y="146" font-family="'Noto Naskh Arabic', 'Amiri', serif" font-size="21" font-weight="bold" fill="#1b1219">٩١</text>
+            </svg>
+        </div>
+
+    </div>
+
+    <script>
+        // المتغيرات الرياضية الأساسية للمتجهات (بوحدات الرسم)
+        // نقطة الأصل
+        const origin = { x: 45, y: 255 };
+
+        // المتجه A
+        let vecA = { x: 125, y: -45 };
+        // المتجه B (يبدأ من نهاية A في الجمع التتابعي)
+        let vecB = { x: 35, y: -115 };
+
+        const canvas = document.getElementById('vectorCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ضبط أبعاد الكانفاس لتكون عالية الدقة (Retina Support)
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            drawScene();
+        }
+
+        // رسم رأس السهم بدقة
+        function drawArrow(fromX, fromY, toX, toY, color, width = 2.5, headLen = 11) {
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const angle = Math.atan2(dy, dx);
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // رسم جسم السهم
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            // رسم رأس السهم
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 7), toY - headLen * Math.sin(angle - Math.PI / 7));
+            ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 7), toY - headLen * Math.sin(angle + Math.PI / 7));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // رسم سهم مع سهم ذو اتجاه متجه كتابي (سهم فوق الحرف)
+        function drawVectorLabel(text, x, y, color = '#000000', fontSize = '13px', italic = true) {
+            ctx.save();
+            ctx.font = `${italic ? 'italic ' : ''}bold ${fontSize} 'Times New Roman', serif`;
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y);
+
+            // سهم صغير فوق الحرف كما في الكتب المدرسية
+            const textWidth = ctx.measureText(text).width;
+            const arrowY = y - 9;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x - 5, arrowY);
+            ctx.lineTo(x + 5, arrowY);
+            ctx.lineTo(x + 2, arrowY - 2.5);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // رسم خط منقط
+        function drawDashedLine(x1, y1, x2, y2, color = '#6b7280', dash = [3, 3], width = 1.2) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // الرسم الكامل المطابق للشكل الموجود في الصورة
+        function drawScene() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // إحداثيات النقاط المحسوبة
+            const ox = 45;
+            const oy = height - 45;
+
+            // رأس A
+            const ax = ox + vecA.x;
+            const ay = oy + vecA.y;
+
+            // رأس B ورأس المحصلة R
+            const rx = ax + vecB.x;
+            const ry = ay + vecB.y;
+
+            // 1. المحاور الديكارتية (x, y)
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 2;
+            
+            // محور y
+            drawArrow(ox, oy + 25, ox, 20, '#222', 1.8, 8);
+            ctx.font = 'italic bold 15px "Times New Roman"';
+            ctx.fillStyle = '#000';
+            ctx.fillText('y', ox - 5, 17);
+
+            // محور x
+            drawArrow(ox - 20, oy, width - 15, oy, '#222', 1.8, 8);
+            ctx.fillText('x', width - 10, oy + 4);
+
+            // نقطة الأصل O
+            ctx.font = 'bold 15px "Times New Roman"';
+            ctx.fillText('O', ox - 14, oy + 16);
+
+            // 2. خطوط الإسقاط المنقطة (نفس الصورة تماماً)
+            // إسقاطات A:
+            drawDashedLine(ax, ay, ax, oy, '#b83845'); // إلى محور x (أحمر فاتح منقط)
+            drawDashedLine(ax, ay, ox, ay, '#b83845'); // إلى محور y
+
+            // إسقاطات المحصلة الكلية R:
+            drawDashedLine(rx, ry, rx, oy, '#4b5563'); // إلى محور x
+            drawDashedLine(rx, ry, ox, ry, '#4b5563'); // إلى محور y
+
+            // خط إسقاط إضافي يوضح مركبة Bx و By
+            drawDashedLine(ax, ay, rx, ay, '#2563eb', [2, 2]);
+
+            // 3. المركبات الأفقية على محور x
+            // مركبة Ax (أحمر عنابي)
+            drawArrow(ox, oy, ax, oy, '#a3222e', 3.5, 9);
+            drawVectorLabel('A', (ox + ax) / 2, oy - 14, '#a3222e');
+            ctx.font = 'bold 10px "Times New Roman"';
+            ctx.fillStyle = '#a3222e';
+            ctx.fillText('x', (ox + ax) / 2 + 7, oy - 9);
+
+            // مركبة Bx (أزرق) امتداداً لـ Ax
+            drawArrow(ax, oy, rx, oy, '#1b6baf', 3.5, 9);
+            drawVectorLabel('B', (ax + rx) / 2, oy - 14, '#1b6baf');
+            ctx.fillText('x', (ax + rx) / 2 + 7, oy - 9);
+
+            // تسمية المركبة الكلية Rx أسفل المحور
+            drawVectorLabel('R', rx, oy + 18, '#1f2937');
+            ctx.fillStyle = '#1f2937';
+            ctx.fillText('x', rx + 7, oy + 22);
+
+            // 4. المركبات الرأسية على محور y
+            // مركبة Ay (أحمر عنابي)
+            drawArrow(ox, oy, ox, ay, '#a3222e', 3.5, 9);
+            drawVectorLabel('A', ox + 15, (oy + ay) / 2, '#a3222e');
+            ctx.fillStyle = '#a3222e';
+            ctx.fillText('y', ox + 22, (oy + ay) / 2 + 4);
+
+            // مركبة By (أزرق) من قمة Ay حتى قمة Ry
+            drawArrow(ox, ay, ox, ry, '#1b6baf', 3.5, 9);
+            drawVectorLabel('B', ox + 15, (ay + ry) / 2, '#1b6baf');
+            ctx.fillStyle = '#1b6baf';
+            ctx.fillText('y', ox + 22, (ay + ry) / 2 + 4);
+
+            // تسمية Ry الكلية على يسار محور الصادات
+            drawVectorLabel('R', ox - 18, ry + 2, '#1f2937');
+            ctx.fillStyle = '#1f2937';
+            ctx.fillText('y', ox - 11, ry + 6);
+
+            // 5. رسم المتجهات الرئيسية:
+            // المتجه A الأساسي (عنابي/أحمر داكن)
+            drawArrow(ox, oy, ax, ay, '#a3222e', 3, 11);
+            drawVectorLabel('A', (ox + ax) / 2 - 2, (oy + ay) / 2 - 14, '#a3222e', '15px');
+
+            // المتجه B مضافاً إلى رأس المتجه A (أزرق داكن)
+            drawArrow(ax, ay, rx, ry, '#1b6baf', 3, 11);
+            drawVectorLabel('B', (ax + rx) / 2 + 14, (ay + ry) / 2 - 2, '#1b6baf', '15px');
+
+            // المتجه المحصل R (أسود / رصاصي داكن من الأصل إلى نهاية B)
+            drawArrow(ox, oy, rx, ry, '#212529', 2.8, 12);
+            drawVectorLabel('R', (ox + rx) / 2 + 6, (oy + ry) / 2 - 14, '#212529', '15px');
+
+            // دوائر المقابض التفاعلية (Interactive Handles) عند رؤوس المتجهات
+            ctx.save();
+            // مقبض A
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#a3222e';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(ax, ay, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // مقبض B / المحصلة
+            ctx.strokeStyle = '#1b6baf';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            updateMathValues();
+        }
+
+        // تحديث الحسابات الفيزيائية المعروضة
+        function updateMathValues() {
+            const Ax = Math.round(vecA.x);
+            const Ay = Math.round(-vecA.y); // نقل المحور للأعلى ليكون موجباً فيزيائياً
+            const Bx = Math.round(vecB.x);
+            const By = Math.round(-vecB.y);
+
+            const Rx = Ax + Bx;
+            const Ry = Ay + By;
+            const Rmag = Math.sqrt(Rx * Rx + Ry * Ry).toFixed(1);
+
+            // حساب مقادير وزوايا المتجهات
+            const magA = Math.hypot(Ax, Ay).toFixed(1);
+            const angA = (Math.atan2(Ay, Ax) * (180 / Math.PI)).toFixed(1);
+
+            const magB = Math.hypot(Bx, By).toFixed(1);
+            const angB = (Math.atan2(By, Bx) * (180 / Math.PI)).toFixed(1);
+
+            const angR = (Math.atan2(Ry, Rx) * (180 / Math.PI)).toFixed(1);
+
+            // تحديث المنزلقات والمؤشرات
+            document.getElementById('valAx').innerText = Ax;
+            document.getElementById('valAy').innerText = Ay;
+            document.getElementById('valBx').innerText = Bx;
+            document.getElementById('valBy').innerText = By;
+
+            // تحديث بيانات جدول المتجه A
+            document.getElementById('tblMagA').innerText = magA;
+            document.getElementById('tblAngA').innerText = angA;
+            document.getElementById('tblCompAx').innerText = `${magA} · cos(${angA}°)`;
+            document.getElementById('tblAxVal').innerText = Ax;
+            document.getElementById('tblCompAy').innerText = `${magA} · sin(${angA}°)`;
+            document.getElementById('tblAyVal').innerText = Ay;
+
+            // تحديث بيانات جدول المتجه B
+            document.getElementById('tblMagB').innerText = magB;
+            document.getElementById('tblAngB').innerText = angB;
+            document.getElementById('tblCompBx').innerText = `${magB} · cos(${angB}°)`;
+            document.getElementById('tblBxVal').innerText = Bx;
+            document.getElementById('tblCompBy').innerText = `${magB} · sin(${angB}°)`;
+            document.getElementById('tblByVal').innerText = By;
+
+            // تحديث صف الجمع الجبري للمركبات
+            document.getElementById('tblCalcRx').innerText = `${Ax} + ${Bx}`;
+            document.getElementById('tblRxVal').innerText = Rx;
+            document.getElementById('tblCalcRy').innerText = `${Ay} + ${By}`;
+            document.getElementById('tblRyVal').innerText = Ry;
+
+            // تحديث التعويض النهائي في قانون فيثاغورس وزاوية المحصلة
+            document.getElementById('boxSubRx').innerText = Rx;
+            document.getElementById('boxSubRy').innerText = Ry;
+            document.getElementById('boxRmagFinal').innerText = Rmag;
+            document.getElementById('boxThetaR').innerText = angR;
+        }
+
+        // منطق السحب والتفاعل باللمس والفأرة
+        let isDraggingA = false;
+        let isDraggingB = false;
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(e) {
+            const pos = getMousePos(e);
+            const ox = 45;
+            const oy = canvas.getBoundingClientRect().height - 45;
+
+            const ax = ox + vecA.x;
+            const ay = oy + vecA.y;
+
+            const rx = ax + vecB.x;
+            const ry = ay + vecB.y;
+
+            // التحقق من النقر قرب رأس A أو رأس B
+            const distA = Math.hypot(pos.x - ax, pos.y - ay);
+            const distB = Math.hypot(pos.x - rx, pos.y - ry);
+
+            if (distA < 22) {
+                isDraggingA = true;
+            } else if (distB < 22) {
+                isDraggingB = true;
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!isDraggingA && !isDraggingB) return;
+            e.preventDefault();
+
+            const pos = getMousePos(e);
+            const ox = 45;
+            const oy = canvas.getBoundingClientRect().height - 45;
+
+            if (isDraggingA) {
+                vecA.x = Math.max(30, Math.min(220, pos.x - ox));
+                vecA.y = Math.min(-20, Math.max(-200, pos.y - oy));
+            } else if (isDraggingB) {
+                const ax = ox + vecA.x;
+                const ay = oy + vecA.y;
+                vecB.x = Math.max(10, Math.min(150, pos.x - ax));
+                vecB.y = Math.min(-20, Math.max(-180, pos.y - ay));
+            }
+
+            drawScene();
+        }
+
+        function onPointerUp() {
+            isDraggingA = false;
+            isDraggingB = false;
+        }
+
+        // ربط أحداث الفأرة واللمس
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // ربط منزلقات التحكم
+        document.getElementById('sliderA').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            const angle = Math.atan2(vecA.y, vecA.x);
+            vecA.x = val * Math.cos(angle);
+            vecA.y = val * Math.sin(angle);
+            drawScene();
+        });
+
+        document.getElementById('sliderB').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            const angle = Math.atan2(vecB.y, vecB.x);
+            vecB.x = val * Math.cos(angle);
+            vecB.y = val * Math.sin(angle);
+            drawScene();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+        });
+    </script>
+</body>
+</html>

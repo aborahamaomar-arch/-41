@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المسافة والإزاحة - الفيزياء</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f3f4f6;
+    }
+    .serif-title {
+      font-family: 'Amiri', serif;
+    }
+    /* تأثيرات الخطوط المنقطة للإجابات */
+    .dots-input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px dotted #9ca3af;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    .dots-input:focus {
+      border-bottom: 2px solid #2563eb;
+      background: rgba(239, 246, 255, 0.6);
+    }
+    /* حركة السيارة في المحاكاة */
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .animated-dash {
+      animation: dashMove 1.5s linear infinite;
+    }
+    /* زوايا الكتاب الهندسية المطابقة للصورة */
+    .top-curved-decor {
+      clip-path: polygon(0 0, 100% 0, 100% 70%, 75% 100%, 0 45%);
+    }
+    .top-curved-decor-sub {
+      clip-path: polygon(0 0, 100% 0, 95% 85%, 65% 95%, 0 65%);
+    }
+    .bottom-corner-decor {
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+    .bottom-corner-decor-outer {
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+  </style>
+</head>
+<body class="py-6 px-2 sm:px-4 flex justify-center items-center min-h-screen text-slate-800 selection:bg-rose-100">
+
+  <main class="w-full max-w-[850px] bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200 relative p-4 sm:p-8 sm:pt-6">
+
+    <!-- زخارف الترويسة العلوية لكتاب الفيزياء -->
+    <div class="absolute -top-1 -right-2 w-64 sm:w-96 h-28 pointer-events-none z-0">
+      <div class="w-full h-full bg-[#8c9c8a] opacity-40 absolute top-curved-decor-sub transform rotate-1"></div>
+      <div class="w-full h-4/5 bg-[#6e3c5a] opacity-85 absolute top-curved-decor"></div>
+    </div>
+
+    <!-- رأس الصفحة -->
+    <header class="relative z-10 flex justify-between items-start pt-2 border-b border-slate-100 pb-3">
+      <!-- اليسار: العنوان باللغة الإنجليزية -->
+      <div class="text-left pt-6 sm:pt-4">
+        <h2 class="serif-title text-xl sm:text-2xl font-bold tracking-wide text-[#6e3c5a]">
+          Displacement And Distance
+        </h2>
+      </div>
+
+      <!-- اليمين: ترقيم الدرس والعنوان العربي -->
+      <div class="text-right">
+        <div class="text-slate-600 text-xs sm:text-sm font-semibold mb-1 flex items-center justify-end gap-1.5">
+          <span class="text-slate-800 font-bold tracking-widest">[ 1-2 ]</span>
+          <span>الدرس الأول: الكميات الفيزيائية العددية والمتجهة</span>
+        </div>
+        <h1 class="serif-title text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+          المسافة و الإزاحة
+        </h1>
+      </div>
+    </header>
+
+    <section class="mt-6 relative">
+      <!-- شارة العنوان (Badge) -->
+      <div class="flex items-center justify-start mb-2">
+        <div class="bg-[#718069] text-white px-5 py-1.5 rounded-full text-sm font-bold shadow-sm flex items-center gap-2">
+          <span>اكتشف بنفسك (۳) ..</span>
+          <span class="text-xs bg-[#5a6853] px-2 py-0.5 rounded-full text-emerald-100">نشاط تفاعلي</span>
+        </div>
+      </div>
+
+      <!-- بطاقة النشاط -->
+      <div class="border-2 border-slate-300 rounded-2xl p-4 sm:p-5 bg-white relative shadow-sm">
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          
+          <!-- الجانب الأيسر: رسم مسار السيارة والمحاكاة -->
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center relative">
+            <div class="w-full flex justify-between items-center px-1 text-xs font-semibold text-slate-500 mb-1">
+              <span>مسار حركة السيارة</span>
+              <button id="runCarAnimBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] px-2.5 py-1 rounded-md transition flex items-center gap-1 shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+                <span>شغّل المسار</span>
+              </button>
+            </div>
+
+            <!-- SVG مسار السيارة التفاعلي -->
+            <div class="relative w-full max-w-[270px] h-[190px] flex items-center justify-center">
+              <svg id="carTrackSvg" class="w-full h-full overflow-visible" viewBox="0 0 260 170">
+                <!-- المسار المقطوع -->
+                <!-- مسار 1: من البداية غرباً 3km -->
+                <path d="M 210,35 L 45,35" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+                <!-- مسار 2: جنوباً 2km -->
+                <path d="M 45,35 L 45,135" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+                <!-- مسار 3: شرقاً 3km نحو النهاية -->
+                <path d="M 45,135 L 210,135" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+                <!-- متجه الإزاحة المباشر (مخفي افتراضياً ويظهر عند التفاعل) -->
+                <line id="displacementLine" x1="210" y1="35" x2="210" y2="135" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,4" class="opacity-0 transition-opacity duration-500" marker-end="url(#arrowRed)" />
+
+                <!-- رؤوس الأسهم -->
+                <defs>
+                  <marker id="arrowBlue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+                  </marker>
+                  <marker id="arrowRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#dc2626" />
+                  </marker>
+                </defs>
+
+                <!-- أبعاد المسار كما في صورة الكتاب -->
+                <text x="127" y="27" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">3 km</text>
+                <text x="25" y="90" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" transform="rotate(-90 25 90)">2 km</text>
+                <text x="127" y="152" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">3 km</text>
+
+                <!-- نقطة البداية -->
+                <circle cx="210" cy="35" r="5.5" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+                <text x="210" y="55" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">البداية</text>
+
+                <!-- نقطة النهاية -->
+                <circle cx="210" cy="135" r="5.5" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+                <text x="210" y="155" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">النهاية</text>
+
+                <!-- سيارة متحركة بتقنية SVG -->
+                <g id="carElement" transform="translate(192, 10)">
+                  <!-- مجسم السيارة -->
+                  <rect x="0" y="6" width="36" height="15" rx="4" fill="#0284c7" />
+                  <path d="M 6,6 Q 10,-3 18,-3 Q 26,-3 30,6 Z" fill="#38bdf8" />
+                  <circle cx="9" cy="21" r="4.5" fill="#1e293b" stroke="#fff" stroke-width="1.5" />
+                  <circle cx="27" cy="21" r="4.5" fill="#1e293b" stroke="#fff" stroke-width="1.5" />
+                  <!-- إضاءة ونوافذ -->
+                  <circle cx="34" cy="11" r="2" fill="#fef08a" />
+                  <rect x="11" y="0" width="14" height="6" rx="1.5" fill="#e0f2fe" opacity="0.9" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- لوحة عداد المسافة والإزاحة اللحظية -->
+            <div class="mt-2 text-xs bg-white border border-slate-200 rounded-lg p-2 w-full flex justify-around">
+              <div>المسافة المقطوعة: <span id="odometerDist" class="font-bold text-blue-600">0 km</span></div>
+              <div>الإزاحة: <span id="odometerDisp" class="font-bold text-rose-600">0 km</span></div>
+            </div>
+          </div>
+
+          <!-- الجانب الأيمن: الأسئلة وحقول الإجابة التفاعلية -->
+          <div class="md:col-span-7 space-y-4 text-slate-800">
+            <p class="font-bold text-base sm:text-lg">
+              تحركت سيارة وفق المسار المبين في الشكل التالي:
+            </p>
+
+            <!-- السؤال الأول -->
+            <div>
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900 mt-2 shrink-0"></span>
+                <label for="q1Input" class="font-medium text-sm sm:text-base">
+                  حدد طول المسار الكلي الذي قطعته السيارة.
+                </label>
+              </div>
+              <div class="mt-1 flex items-center gap-2 pr-5">
+                <input id="q1Input" type="text" placeholder="اكتب إجابتك هنا..." class="dots-input w-full py-1 text-sm sm:text-base font-semibold text-indigo-900">
+                <span id="q1Feedback" class="text-xs font-bold shrink-0"></span>
+              </div>
+            </div>
+
+            <!-- السؤال الثاني -->
+            <div>
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900 mt-2 shrink-0"></span>
+                <label for="q2Input" class="font-medium text-sm sm:text-base">
+                  حدد أقصر بُعد بين نقطة البداية و النهاية.
+                </label>
+              </div>
+              <div class="mt-1 flex items-center gap-2 pr-5">
+                <input id="q2Input" type="text" placeholder="اكتب إجابتك هنا..." class="dots-input w-full py-1 text-sm sm:text-base font-semibold text-indigo-900">
+                <span id="q2Feedback" class="text-xs font-bold shrink-0"></span>
+              </div>
+            </div>
+
+            <!-- السؤال الثالث -->
+            <div>
+              <div class="flex items-start gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900 mt-2 shrink-0"></span>
+                <label for="q3Input" class="font-medium text-sm sm:text-base">
+                  بأي اتجاه يجب أن تتحرك السيارة لتقطع أقصر بُعد مستقيم بين نقطة البداية والنهاية؟
+                </label>
+              </div>
+              <div class="mt-1 flex items-center gap-2 pr-5">
+                <input id="q3Input" type="text" placeholder="اكتب الاتجاه (مثلاً: الجنوب)..." class="dots-input w-full py-1 text-sm sm:text-base font-semibold text-indigo-900">
+                <span id="q3Feedback" class="text-xs font-bold shrink-0"></span>
+              </div>
+            </div>
+
+            <!-- أزرار التفاعل والإجابات النموذجية -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 pr-5">
+              <button id="checkAnswersBtn" class="bg-[#718069] hover:bg-[#5f6c58] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition shadow-sm">
+                تحقق من الإجابات
+              </button>
+              <button id="revealAnswersBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition">
+                إظهار الحل النموذجي
+              </button>
+              <button id="resetAnswersBtn" class="text-slate-400 hover:text-slate-600 text-xs px-2 py-2">
+                إعادة ضبط
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <section class="mt-7 border-t border-slate-100 pt-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        
+        <!-- خريطة دولة الكويت مع المسار البرتقالي والمتجه الأزرق -->
+        <div class="md:col-span-5 bg-gradient-to-br from-sky-50 to-slate-100 border border-slate-200 rounded-xl p-3 flex flex-col items-center relative overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-500 mb-1 flex items-center justify-between w-full">
+            <span>خريطة توضيحية (دولة الكويت)</span>
+            <span class="text-[#ca8a04] text-[10px] bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">انقر لتسليط الضوء</span>
+          </div>
+
+          <div class="relative w-full max-w-[260px] h-[210px] flex items-center justify-center">
+            <!-- SVG خريطة دولة الكويت التقريبية وتحديد A و B -->
+            <svg class="w-full h-full" viewBox="0 0 240 200">
+              <!-- مياه الخليج العربي -->
+              <rect width="240" height="200" fill="#e0f2fe" opacity="0.6" rx="8" />
+              
+              <!-- تضاريس الكويت -->
+              <path d="M 40,30 L 140,25 Q 155,30 165,50 Q 185,55 190,80 L 175,95 Q 155,90 145,105 Q 140,120 155,140 L 150,185 L 60,180 L 30,120 Z" 
+                    fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+              <!-- جون الكويت وبوبيان -->
+              <path d="M 145,105 Q 125,100 115,112 Q 130,125 155,120" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1" />
+              <path d="M 160,35 Q 180,40 182,65 Q 170,75 160,55 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+
+              <!-- المسار البرتقالي (المسافة: مسار منحنٍ بين A و B) -->
+              <path id="mapDistancePath" d="M 148,78 C 120,60 115,105 130,125 C 138,136 150,132 153,122" 
+                    fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" class="transition-all duration-300 hover:stroke-amber-500 cursor-pointer" />
+
+              <!-- المسار الأزرق (الإزاحة: خط مستقيم موجه من A إلى B) -->
+              <line id="mapDisplacementVector" x1="148" y1="78" x2="153" y2="122" 
+                    stroke="#2563eb" stroke-width="3" marker-end="url(#mapArrowBlue)" class="transition-all duration-300 hover:stroke-blue-700 cursor-pointer" />
+
+              <!-- رأس سهم الإزاحة -->
+              <defs>
+                <marker id="mapArrowBlue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+              </defs>
+
+              <!-- النقطة A -->
+              <circle cx="148" cy="78" r="4.5" fill="#0f172a" />
+              <text x="156" y="76" font-size="14" font-weight="bold" fill="#0f172a">A</text>
+
+              <!-- النقطة B -->
+              <circle cx="153" cy="122" r="4.5" fill="#0f172a" />
+              <text x="163" y="126" font-size="14" font-weight="bold" fill="#0f172a">B</text>
+            </svg>
+          </div>
+
+          <!-- مفتاح الخريطة التفاعلي -->
+          <div class="flex gap-2 text-[11px] mt-2 font-semibold">
+            <button id="highlightDistBtn" class="flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 border border-amber-300 rounded-md text-amber-900 hover:bg-amber-200 transition">
+              <span class="w-3 h-1 bg-[#d97706] rounded-full inline-block"></span>
+              <span>المسافة (d)</span>
+            </button>
+            <button id="highlightDispBtn" class="flex items-center gap-1.5 px-2.5 py-1 bg-blue-100 border border-blue-300 rounded-md text-blue-900 hover:bg-blue-200 transition">
+              <span class="w-3 h-1 bg-[#2563eb] rounded-full inline-block"></span>
+              <span>الإزاحة (Δx⃗)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- نصوص الشرح النظري وفق صياغة كتاب الوزارة تماماً -->
+        <div class="md:col-span-7 space-y-4 text-slate-800 leading-relaxed text-sm sm:text-base text-justify">
+          <p id="distanceTextDesc" class="p-2 rounded-lg transition-colors duration-300">
+            يسمي الفيزيائيون طول المسار الكلي المقطوع <span class="font-bold text-amber-700 underline decoration-amber-400">بالمسافة (d)</span>، ووحدة قياسها المتر وهي كمية عددية. في الشكل المقابل تُمثل المسافة المسار البرتقالي بين النقطتين A و B.
+          </p>
+          <p id="displacementTextDesc" class="p-2 rounded-lg transition-colors duration-300">
+            أما أقصر بُعد مستقيم بين نقطة البداية والنهاية يسمى <span class="font-bold text-blue-700 underline decoration-blue-400">الإزاحة (<span class="inline-block relative">Δx<span class="absolute -top-2 left-1/2 -translate-x-1/2 text-xs">→</span></span>)</span>، وتُمثل بالمسار الأزرق على الخريطة المقابلة. تُحدد دائمًا باتجاه من نقطة البداية إلى نقطة النهاية، لذلك هي كمية متجهة، ووحدة قياسها المتر.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="mt-7">
+      <div class="flex items-center justify-start mb-2">
+        <h3 class="serif-title text-xl sm:text-2xl font-bold text-slate-900 tracking-wider">
+          مـــثــــــال (۱) :
+        </h3>
+      </div>
+
+      <!-- بطاقة المثال الرمادية المماثلة تماماً للورقة -->
+      <div class="bg-[#f1f3f6] border border-slate-200 rounded-2xl p-4 sm:p-6 text-slate-800">
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          
+          <!-- مخطط نصف الدائرة والأنيميشن -->
+          <div class="md:col-span-5 flex flex-col items-center justify-center">
+            <div class="relative w-full max-w-[260px] h-[160px]">
+              <svg id="semiCircleSvg" class="w-full h-full overflow-visible" viewBox="0 0 240 140">
+                <!-- مسار نصف الدائرة المظلل بالأزرق الرمادي مثل الصورة -->
+                <path d="M 30,110 A 90,90 0 0,1 210,110 Z" fill="#b9c9d8" stroke="#334155" stroke-width="2" />
+                
+                <!-- سهم الاتجاه على القوس كما في الصورة -->
+                <path d="M 180,48 L 195,58 L 197,42" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- خط نصف القطر مع علامة 4m -->
+                <!-- خط القطر الكامل كقاعدة -->
+                <line x1="30" y1="110" x2="210" y2="110" stroke="#334155" stroke-width="2" />
+
+                <!-- دلالة نصف القطر 4m من المنتصف إلى نقطة البداية -->
+                <line x1="120" y1="110" x2="210" y2="110" stroke="#0f172a" stroke-width="1.5" />
+                <!-- أسهم قياس البعد 4m -->
+                <line x1="130" y1="117" x2="200" y2="117" stroke="#475569" stroke-width="1" marker-start="url(#dimArrowL)" marker-end="url(#dimArrowR)" />
+                <rect x="150" y="110" width="30" height="15" fill="#f1f3f6" />
+                <text x="165" y="122" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle">4m</text>
+
+                <!-- رؤوس أسهم البعد -->
+                <defs>
+                  <marker id="dimArrowL" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M 8 2 L 2 5 L 8 8" fill="none" stroke="#475569" stroke-width="1.5" />
+                  </marker>
+                  <marker id="dimArrowR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M 2 2 L 8 5 L 2 8" fill="none" stroke="#475569" stroke-width="1.5" />
+                  </marker>
+                </defs>
+
+                <!-- نقطة البداية (دائرة سوداء في اليمين) -->
+                <circle cx="210" cy="110" r="5" fill="#0f172a" />
+                <text x="210" y="130" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">البداية</text>
+
+                <!-- نقطة النهاية (دائرة سوداء في اليسار) -->
+                <circle cx="30" cy="110" r="5" fill="#0f172a" />
+                <text x="30" y="130" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">النهاية</text>
+
+                <!-- كرة متحركة للمحاكاة على القوس أو القطر -->
+                <circle id="runnerBall" cx="210" cy="110" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2" class="opacity-0 transition-opacity" />
+              </svg>
+            </div>
+
+            <!-- أزرار محاكاة حركة الجسم -->
+            <div class="mt-4 flex gap-2">
+              <button id="runArcBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg shadow-sm font-semibold transition">
+                محاكاة مسار المسافة (القوس)
+              </button>
+              <button id="runDiameterBtn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded-lg shadow-sm font-semibold transition">
+                محاكاة الإزاحة (المستقيم)
+              </button>
+            </div>
+          </div>
+
+          <!-- نصوص المسألة والحل الرياضي النموذجي -->
+          <div class="md:col-span-7 space-y-3">
+            <p class="font-bold text-base sm:text-lg text-slate-900">
+              حدد المسافة والإزاحة في المسار التالي ،
+            </p>
+            <p class="text-sm font-bold text-slate-700">
+              تذكّر أن محيط الدائرة يُحسب من العلاقة <span class="font-mono text-base font-bold bg-white px-2 py-0.5 rounded border border-slate-300">S = 2πr</span>
+            </p>
+
+            <div class="mt-2 border-t border-slate-300 pt-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-base text-blue-900">الحــل:</span>
+                <button id="toggleStepByStep" class="text-xs text-indigo-700 hover:underline font-semibold">
+                  عرض الخطوات بالتدريج
+                </button>
+              </div>
+
+              <!-- خطوات الحل الرياضي -->
+              <div class="mt-3 space-y-3 text-sm sm:text-base font-medium">
+                
+                <!-- سطر حساب المسافة -->
+                <div id="stepDist" class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-300">
+                  <div class="flex items-start gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 shrink-0"></span>
+                    <div class="leading-loose flex-1 overflow-x-auto">
+                      <span>المسافة (d) = نصف محيط الدائرة = </span>
+                      <span class="font-mono text-base font-bold text-blue-950 inline-flex items-center gap-1.5 direction-ltr">
+                        <span>S / 2</span>
+                        <span>=</span>
+                        <span>(2πr) / 2</span>
+                        <span>=</span>
+                        <span>πr</span>
+                        <span>=</span>
+                        <span>π × (4)</span>
+                        <span>=</span>
+                        <span class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-200">12.56 m</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- سطر حساب الإزاحة -->
+                <div id="stepDisp" class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-300">
+                  <div class="flex items-start gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 shrink-0"></span>
+                    <div class="leading-loose flex-1 flex flex-wrap items-center justify-between gap-2">
+                      <div class="overflow-x-auto">
+                        <span>الإزاحة (<span class="inline-block relative">Δx<span class="absolute -top-2 left-1/2 -translate-x-1/2 text-xs">→</span></span>) = ضعف نصف القطر = </span>
+                        <span class="font-mono text-base font-bold text-blue-950 inline-flex items-center gap-1 direction-ltr">
+                          <span>2r</span>
+                          <span>=</span>
+                          <span>2 × (4)</span>
+                          <span>=</span>
+                          <span class="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">8 m</span>
+                        </span>
+                      </div>
+                      <!-- الاتجاه -->
+                      <div class="bg-slate-800 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-md shadow-sm">
+                        باتجاه الغرب
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="relative mt-10 pt-4 flex justify-between items-end">
+      <!-- رقم الصفحة والزخرفة البنفسجية في الزاوية اليسرى السفلية كما في كتاب الطالب -->
+      <div class="relative w-28 h-20 -mb-4 -ml-4 sm:-mb-8 sm:-ml-8 pointer-events-none">
+        <!-- طبقات الزخرفة المثلثية -->
+        <div class="absolute inset-0 bg-[#8b5375] opacity-50 bottom-corner-decor-outer transform -rotate-3"></div>
+        <div class="absolute inset-0 bg-[#6e3c5a] bottom-corner-decor flex items-end justify-start p-3 pl-4">
+          <span class="serif-title text-2xl font-bold text-white tracking-widest pl-1 pb-1">۳۹</span>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-400 font-semibold mb-1 pr-2">
+        المحتوى التفاعلي التوضيحي - وزارة التربية
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // --- الأصوات التفاعلية البسيطة باستخدام Web Audio API ---
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playTone(freq, type, duration) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch(e) {}
+      }
+      success() {
+        this.playTone(587.33, 'sine', 0.15);
+        setTimeout(() => this.playTone(880, 'sine', 0.25), 120);
+      }
+      click() {
+        this.playTone(440, 'triangle', 0.08);
+      }
+    }
+    const sfx = new SoundEffects();
+
+    // ==========================================
+    // 1. نشاط "اكتشف بنفسك (3)" التفاعلي
+    // ==========================================
+    const q1Input = document.getElementById('q1Input');
+    const q2Input = document.getElementById('q2Input');
+    const q3Input = document.getElementById('q3Input');
+    const q1Feedback = document.getElementById('q1Feedback');
+    const q2Feedback = document.getElementById('q2Feedback');
+    const q3Feedback = document.getElementById('q3Feedback');
+    const checkBtn = document.getElementById('checkAnswersBtn');
+    const revealBtn = document.getElementById('revealAnswersBtn');
+    const resetBtn = document.getElementById('resetAnswersBtn');
+
+    // دالة فحص الإجابات
+    checkBtn.addEventListener('click', () => {
+      sfx.click();
+      // السؤال 1: المسار الكلي = 3 + 2 + 3 = 8 km
+      const val1 = q1Input.value.trim();
+      if (val1.includes('8') || val1.includes('٨')) {
+        q1Feedback.textContent = '✓ إجابة صحيحة (8 km)';
+        q1Feedback.className = 'text-xs font-bold text-emerald-600 shrink-0';
+      } else if (val1 === '') {
+        q1Feedback.textContent = 'يرجى كتابة رقم';
+        q1Feedback.className = 'text-xs font-bold text-amber-600 shrink-0';
+      } else {
+        q1Feedback.textContent = '✕ غير دقيق (احسب 3 + 2 + 3)';
+        q1Feedback.className = 'text-xs font-bold text-rose-600 shrink-0';
+      }
+
+      // السؤال 2: أقصر بعد (الإزاحة) = 2 km
+      const val2 = q2Input.value.trim();
+      if (val2.includes('2') || val2.includes('٢')) {
+        q2Feedback.textContent = '✓ إجابة صحيحة (2 km)';
+        q2Feedback.className = 'text-xs font-bold text-emerald-600 shrink-0';
+      } else if (val2 === '') {
+        q2Feedback.textContent = 'يرجى كتابة رقم';
+        q2Feedback.className = 'text-xs font-bold text-amber-600 shrink-0';
+      } else {
+        q2Feedback.textContent = '✕ غير دقيق (المسافة المستقيمة هي 2 km)';
+        q2Feedback.className = 'text-xs font-bold text-rose-600 shrink-0';
+      }
+
+      // السؤال 3: الاتجاه (نحو الجنوب أو إلى أسفل)
+      const val3 = q3Input.value.trim();
+      if (val3.includes('جنوب') || val3.includes('أسفل')) {
+        q3Feedback.textContent = '✓ ممتاز! باتجاه الجنوب';
+        q3Feedback.className = 'text-xs font-bold text-emerald-600 shrink-0';
+      } else if (val3 === '') {
+        q3Feedback.textContent = 'اكتب الاتجاه';
+        q3Feedback.className = 'text-xs font-bold text-amber-600 shrink-0';
+      } else {
+        q3Feedback.textContent = '✕ الاتجاه من البداية للنهاية هو نحو الجنوب';
+        q3Feedback.className = 'text-xs font-bold text-rose-600 shrink-0';
+      }
+
+      // تشغيل نغمة النجاح إذا كانت الإجابات ممتازة
+      if ((val1.includes('8') || val1.includes('٨')) && (val2.includes('2') || val2.includes('٢'))) {
+        sfx.success();
+      }
+    });
+
+    // إظهار الإجابات النموذجية
+    revealBtn.addEventListener('click', () => {
+      sfx.click();
+      q1Input.value = '8 km  ( 3 km + 2 km + 3 km )';
+      q2Input.value = '2 km  (أقصر خط مستقيم)';
+      q3Input.value = 'باتجاه الجنوب (نحو النهاية)';
+      q1Feedback.textContent = '✓ نموذج الإجابة';
+      q1Feedback.className = 'text-xs font-bold text-indigo-700 shrink-0';
+      q2Feedback.textContent = '✓ نموذج الإجابة';
+      q2Feedback.className = 'text-xs font-bold text-indigo-700 shrink-0';
+      q3Feedback.textContent = '✓ نموذج الإجابة';
+      q3Feedback.className = 'text-xs font-bold text-indigo-700 shrink-0';
+      // إظهار سهم الإزاحة على الرسم
+      document.getElementById('displacementLine').classList.remove('opacity-0');
+    });
+
+    // إعادة ضبط الحقول
+    resetBtn.addEventListener('click', () => {
+      sfx.click();
+      q1Input.value = '';
+      q2Input.value = '';
+      q3Input.value = '';
+      q1Feedback.textContent = '';
+      q2Feedback.textContent = '';
+      q3Feedback.textContent = '';
+      document.getElementById('displacementLine').classList.add('opacity-0');
+      document.getElementById('odometerDist').textContent = '0 km';
+      document.getElementById('odometerDisp').textContent = '0 km';
+      const car = document.getElementById('carElement');
+      car.setAttribute('transform', 'translate(192, 10)');
+    });
+
+    // محاكاة تحريك السيارة على مسار المستطيل المفتوح
+    const runCarBtn = document.getElementById('runCarAnimBtn');
+    const carEl = document.getElementById('carElement');
+    const odoDist = document.getElementById('odometerDist');
+    const odoDisp = document.getElementById('odometerDisp');
+    const dispLine = document.getElementById('displacementLine');
+
+    let animInProgress = false;
+
+    runCarBtn.addEventListener('click', () => {
+      if (animInProgress) return;
+      animInProgress = true;
+      sfx.click();
+      dispLine.classList.add('opacity-0');
+
+      let step = 0;
+      const totalSteps = 180; // 3 ثوان تقريباً
+      // النقاط: Start: (210, 35) -> Corner1: (45, 35) -> Corner2: (45, 135) -> End: (210, 135)
+      
+      const interval = setInterval(() => {
+        step++;
+        let x, y, angle = 0, currentDist = 0;
+
+        if (step <= 60) {
+          // مرحلة 1: من الشرق إلى الغرب (3 km)
+          const p = step / 60;
+          x = 210 - p * (210 - 45);
+          y = 35;
+          angle = 180; // متجهة يساراً
+          currentDist = (p * 3).toFixed(1);
+          carEl.setAttribute('transform', `translate(${x}, ${y}) rotate(${angle}) translate(-18, -10)`);
+        } else if (step <= 120) {
+          // مرحلة 2: من الشمال إلى الجنوب (2 km)
+          const p = (step - 60) / 60;
+          x = 45;
+          y = 35 + p * (135 - 35);
+          angle = 90; // متجهة للأسفل
+          currentDist = (3 + p * 2).toFixed(1);
+          carEl.setAttribute('transform', `translate(${x}, ${y}) rotate(${angle}) translate(-18, -10)`);
+        } else if (step <= 180) {
+          // مرحلة 3: من الغرب إلى الشرق (3 km)
+          const p = (step - 120) / 60;
+          x = 45 + p * (210 - 45);
+          y = 135;
+          angle = 0; // متجهة يميناً
+          currentDist = (5 + p * 3).toFixed(1);
+          carEl.setAttribute('transform', `translate(${x}, ${y}) rotate(${angle}) translate(-18, -10)`);
+        }
+
+        odoDist.textContent = `${currentDist} km`;
+
+        if (step >= totalSteps) {
+          clearInterval(interval);
+          animInProgress = false;
+          // إظهار الإزاحة في النهاية
+          dispLine.classList.remove('opacity-0');
+          odoDisp.textContent = `2 km (جنوباً)`;
+          sfx.success();
+        }
+      }, 18);
+    });
+
+    // ==========================================
+    // 2. تفاعل خريطة الكويت والمسافة/الإزاحة
+    // ==========================================
+    const highlightDistBtn = document.getElementById('highlightDistBtn');
+    const highlightDispBtn = document.getElementById('highlightDispBtn');
+    const mapDistPath = document.getElementById('mapDistancePath');
+    const mapDispVector = document.getElementById('mapDisplacementVector');
+    const distTextDesc = document.getElementById('distanceTextDesc');
+    const dispTextDesc = document.getElementById('displacementTextDesc');
+
+    highlightDistBtn.addEventListener('click', () => {
+      sfx.click();
+      mapDistPath.setAttribute('stroke-width', '6');
+      mapDistPath.setAttribute('stroke', '#ea580c');
+      mapDispVector.setAttribute('stroke-width', '2');
+      mapDispVector.setAttribute('opacity', '0.35');
+      distTextDesc.classList.add('bg-amber-100', 'border', 'border-amber-300');
+      dispTextDesc.classList.remove('bg-blue-100', 'border', 'border-blue-300');
+
+      setTimeout(() => {
+        mapDistPath.setAttribute('stroke-width', '3.5');
+        mapDistPath.setAttribute('stroke', '#d97706');
+        mapDispVector.setAttribute('stroke-width', '3');
+        mapDispVector.setAttribute('opacity', '1');
+      }, 2000);
+    });
+
+    highlightDispBtn.addEventListener('click', () => {
+      sfx.click();
+      mapDispVector.setAttribute('stroke-width', '6');
+      mapDispVector.setAttribute('stroke', '#1d4ed8');
+      mapDistPath.setAttribute('stroke-width', '2');
+      mapDistPath.setAttribute('opacity', '0.35');
+      dispTextDesc.classList.add('bg-blue-100', 'border', 'border-blue-300');
+      distTextDesc.classList.remove('bg-amber-100', 'border', 'border-amber-300');
+
+      setTimeout(() => {
+        mapDispVector.setAttribute('stroke-width', '3');
+        mapDispVector.setAttribute('stroke', '#2563eb');
+        mapDistPath.setAttribute('stroke-width', '3.5');
+        mapDistPath.setAttribute('opacity', '1');
+      }, 2000);
+    });
+
+    // ==========================================
+    // 3. تفاعل مثال (1) - محاكاة الحركة على نصف الدائرة
+    // ==========================================
+    const runnerBall = document.getElementById('runnerBall');
+    const runArcBtn = document.getElementById('runArcBtn');
+    const runDiameterBtn = document.getElementById('runDiameterBtn');
+    const stepDist = document.getElementById('stepDist');
+    const stepDisp = document.getElementById('stepDisp');
+    const toggleSteps = document.getElementById('toggleStepByStep');
+
+    let runnerActive = false;
+
+    // محاكاة المسافة عبر القوس
+    runArcBtn.addEventListener('click', () => {
+      if (runnerActive) return;
+      runnerActive = true;
+      sfx.click();
+      runnerBall.classList.remove('opacity-0');
+      stepDist.classList.add('ring-2', 'ring-blue-500');
+      stepDisp.classList.remove('ring-2', 'ring-emerald-500');
+
+      // المركز: (120, 110)، نصف القطر = 90
+      // يبدأ من زاوية 0 (اليمين) إلى PI (اليسار) في اتجاه عكس عقارب الساعة (أعلى)
+      let t = 0;
+      const duration = 100;
+      const interval = setInterval(() => {
+        t++;
+        const angle = (t / duration) * Math.PI; // من 0 إلى pi
+        const cx = 120 + 90 * Math.cos(angle);
+        const cy = 110 - 90 * Math.sin(angle); // للأعلى
+
+        runnerBall.setAttribute('cx', cx);
+        runnerBall.setAttribute('cy', cy);
+
+        if (t >= duration) {
+          clearInterval(interval);
+          runnerActive = false;
+          sfx.success();
+          setTimeout(() => {
+            stepDist.classList.remove('ring-2', 'ring-blue-500');
+          }, 1500);
+        }
+      }, 16);
+    });
+
+    // محاكاة الإزاحة عبر القطر مباشرة (خط مستقيم نحو الغرب)
+    runDiameterBtn.addEventListener('click', () => {
+      if (runnerActive) return;
+      runnerActive = true;
+      sfx.click();
+      runnerBall.classList.remove('opacity-0');
+      stepDisp.classList.add('ring-2', 'ring-emerald-500');
+      stepDist.classList.remove('ring-2', 'ring-blue-500');
+
+      let t = 0;
+      const duration = 70;
+      const interval = setInterval(() => {
+        t++;
+        const p = t / duration;
+        const cx = 210 - p * (210 - 30); // خط مستقيم من 210 إلى 30
+        const cy = 110;
+
+        runnerBall.setAttribute('cx', cx);
+        runnerBall.setAttribute('cy', cy);
+
+        if (t >= duration) {
+          clearInterval(interval);
+          runnerActive = false;
+          sfx.success();
+          setTimeout(() => {
+            stepDisp.classList.remove('ring-2', 'ring-emerald-500');
+          }, 1500);
+        }
+      }, 16);
+    });
+
+    // زر إظهار الخطوات بالتدريج
+    let stepsVisible = true;
+    toggleSteps.addEventListener('click', () => {
+      sfx.click();
+      stepsVisible = !stepsVisible;
+      if (!stepsVisible) {
+        stepDist.style.opacity = '0.3';
+        stepDisp.style.opacity = '0.3';
+        toggleSteps.textContent = 'إظهار الخطوة الأولى (المسافة)';
+      } else {
+        stepDist.style.opacity = '1';
+        stepDisp.style.opacity = '1';
+        toggleSteps.textContent = 'إخفاء الخطوات';
+      }
+    });
+
+  </script>
+</body>
+</html>
